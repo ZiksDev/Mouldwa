@@ -1,26 +1,34 @@
 // Gestion du stock. Pharmacien : sa pharmacie. Admin : la pharmacie choisie dans la liste.
-// Utilise api.js : appel(), esc(), $(), nomProduit(), notifier().
+// Utilise api.js : appel(), esc(), $(), nomProduit(), formaterJour(), notifier().
 (function () {
   const corps = $("tbody");
   const formulaire = $("formulaire");
   const champs = formulaire.elements;
   const PILULES = { "Disponible": "on", "Stock faible": "garde", "Rupture": "off", "Expiré": "off" };
 
+  // Les 4 formulaires possibles : textes, champs affichés et action envoyée à l'API
+  const FORMULAIRES = {
+    nouveau:  { action: "ajouter",  titre: "Ajouter au stock", quantite: "Quantité à ajouter *", bouton: "Ajouter",     champs: ["medicament", "quantite", "seuil", "date"] },
+    ajouter:  { action: "ajouter",  titre: "Ajouter : ",       quantite: "Quantité à ajouter *", bouton: "Ajouter",     champs: ["quantite", "date"] },
+    retirer:  { action: "retirer",  titre: "Retirer : ",       quantite: "Quantité à retirer *", bouton: "Retirer",     champs: ["quantite"] },
+    modifier: { action: "modifier", titre: "Modifier : ",      quantite: "Quantité en stock *",  bouton: "Enregistrer", champs: ["quantite", "seuil", "date"] }
+  };
+
   let stock = [];
-  let action = "";          // action du formulaire ouvert : ajouter, retirer ou modifier
+  let action = "";          // action envoyée par le formulaire ouvert
   let ligne = null;         // ligne de stock concernée (null = nouveau médicament)
   let idPharmacie = "";     // rempli seulement pour l'admin
   let minuteur = null;
   let numeroRequete = 0;
 
-  const dateFr = (iso) => iso ? iso.split("-").reverse().join("/") : "—";
-  const nomComplet = (m) => nomProduit(m) + (m.forme ? " (" + m.forme + ")" : "");
+  // "Doliprane 1000 mg (Comprimé)"
+  function nomComplet(m) {
+    return m.forme ? nomProduit(m) + " (" + m.forme + ")" : nomProduit(m);
+  }
 
-  // Appel à l'API stock avec la pharmacie choisie (ignorée par le serveur pour un pharmacien)
+  // Appel à l'API stock pour la pharmacie choisie (le serveur l'ignore pour un pharmacien)
   function api(nomAction, donnees = null, params = {}) {
-    return donnees
-      ? appel("stock", nomAction, { ...donnees, id_pharmacie: idPharmacie })
-      : appel("stock", nomAction, null, { ...params, id_pharmacie: idPharmacie });
+    return appel("stock", nomAction, donnees, { ...params, id_pharmacie: idPharmacie });
   }
 
   function ligneMessage(texte) {
@@ -42,16 +50,18 @@
     $("sExpire").textContent = r.data.stats["Expiré"];
 
     if (!stock.length) {
-      return ligneMessage($("recherche").value || $("fStatut").value
+      const filtre = $("recherche").value || $("fStatut").value;
+      ligneMessage(filtre
         ? "Aucun médicament ne correspond à cette recherche."
         : "Le stock est vide. Cliquez sur « Ajouter au stock » pour commencer.");
+      return;
     }
     corps.innerHTML = stock.map(l => `
       <tr>
         <td class="nom">${esc(nomProduit(l))}<small>${esc(l.forme || "")}</small></td>
         <td><b>${l.quantite}</b></td>
         <td>${l.seuil_alerte}</td>
-        <td>${dateFr(l.date_expiration)}</td>
+        <td>${formaterJour(l.date_expiration)}</td>
         <td><span class="pill ${PILULES[l.statut]}">${esc(l.statut)}</span></td>
         <td>
           <button type="button" class="act ok" data-a="ajouter" data-id="${l.id_stock}">Ajouter</button>
@@ -63,40 +73,47 @@
   }
 
   // ---------- Formulaire ----------
-  function ouvrir(nouvelleAction, l) {
-    action = nouvelleAction;
+  // type : une clé de FORMULAIRES ; l : la ligne de stock (null pour "nouveau")
+  function ouvrir(type, l) {
+    const f = FORMULAIRES[type];
+    action = f.action;
     ligne = l;
+
     formulaire.reset();
     $("formErreur").hidden = true;
+    $("aide").hidden = true;
+    $("modalTitre").textContent = l ? f.titre + nomComplet(l) : f.titre;
+    $("labelQuantite").textContent = f.quantite;
+    $("btnValider").textContent = f.bouton;
+    formulaire.querySelectorAll("[data-champ]").forEach(champ => {
+      champ.hidden = !f.champs.includes(champ.dataset.champ);
+    });
 
-    const textes = {
-      ajouter:  { titre: "Ajouter", quantite: "Quantité à ajouter *", bouton: "Ajouter", champs: ["quantite", "date"] },
-      retirer:  { titre: "Retirer", quantite: "Quantité à retirer *", bouton: "Retirer", champs: ["quantite"] },
-      modifier: { titre: "Modifier", quantite: "Quantité en stock *", bouton: "Enregistrer", champs: ["quantite", "seuil", "date"] }
-    }[action];
-    const visibles = l ? textes.champs : ["medicament", "quantite", "seuil", "date"];
-    formulaire.querySelectorAll("[data-champ]").forEach(el => { el.hidden = !visibles.includes(el.dataset.champ); });
-    $("modalTitre").textContent = l ? textes.titre + " : " + nomComplet(l) : "Ajouter au stock";
-    $("labelQuantite").textContent = textes.quantite;
-    $("btnValider").textContent = textes.bouton;
-
-    champs.quantite.min = action === "modifier" ? 0 : 1;
-    if (!l) champs.seuil_alerte.value = 5;
-    if (action === "modifier") {
+    if (type === "nouveau") {
+      champs.seuil_alerte.value = 5;
+    }
+    if (type === "modifier") {
       champs.quantite.value = l.quantite;
       champs.seuil_alerte.value = l.seuil_alerte;
       champs.date_expiration.value = l.date_expiration || "";
     }
-
-    $("aide").hidden = !l || action === "modifier";
-    if (l) {
-      $("aide").textContent = l.quantite + " unité(s) en stock actuellement."
-        + (action === "ajouter" ? " Laissez la date vide pour garder celle enregistrée." : "");
+    if (type === "retirer") {
+      afficherAide(l.quantite + " unité(s) en stock actuellement.");
+    }
+    if (type === "ajouter") {
+      afficherAide(l.quantite + " unité(s) en stock actuellement. Laissez la date vide pour garder celle enregistrée.");
     }
 
     $("overlay").hidden = false;
-    (l ? champs.quantite : champs.id_medicament).focus();
+    if (type === "nouveau") champs.id_medicament.focus();
+    else champs.quantite.focus();
   }
+
+  function afficherAide(texte) {
+    $("aide").textContent = texte;
+    $("aide").hidden = false;
+  }
+
   function fermer() { $("overlay").hidden = true; }
 
   function erreur(texte) {
@@ -124,8 +141,8 @@
   });
 
   async function supprimer(l) {
-    const question = "Supprimer " + nomComplet(l) + " du stock ?"
-      + (l.quantite > 0 ? " Les " + l.quantite + " unité(s) restantes seront retirées." : "");
+    let question = "Supprimer " + nomComplet(l) + " du stock ?";
+    if (l.quantite > 0) question += " Les " + l.quantite + " unité(s) restantes seront retirées.";
     if (!window.confirm(question)) return;
     const r = await api("supprimer", { id_stock: l.id_stock, forcer: "1" });
     if (!r.ok) return notifier(r.data.erreur || "Échec.", true);
@@ -141,7 +158,7 @@
     if (b.dataset.a === "supprimer") supprimer(l);
     else ouvrir(b.dataset.a, l);
   });
-  $("btnAjouter").addEventListener("click", () => ouvrir("ajouter", null));
+  $("btnAjouter").addEventListener("click", () => ouvrir("nouveau", null));
   $("btnAnnuler").addEventListener("click", fermer);
   $("overlay").addEventListener("click", (e) => { if (e.target === $("overlay")) fermer(); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") fermer(); });

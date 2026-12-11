@@ -105,6 +105,12 @@ function formaterDate(date) {
     });
 }
 
+/* "2028-06-30" -> "30/06/2028" */
+function formaterJour(date) {
+    if (!date) return "—";
+    return date.split("-").reverse().join("/");
+}
+
 /* Notification temporaire */
 function notifier(msg, erreur = false) {
     const t = $("toast");

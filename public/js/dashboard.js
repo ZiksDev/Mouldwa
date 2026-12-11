@@ -93,24 +93,30 @@ function dessinerAnneau(stats) {
     `;
 }
 
-/* Remplit un tableau de 4 colonnes : produit, pharmacie, quantité, dernière colonne */
+/* Remplit un tableau : produit, pharmacie, quantité + une dernière colonne.
+   derniereColonne est une fonction qui reçoit la ligne et renvoie le contenu de la cellule. */
 function remplirTableau(id, reponse, derniereColonne, messageVide) {
+    if (!reponse.ok) messageVide = "Chargement impossible.";
     const lignes = reponse.ok ? reponse.data.data : [];
-    $(id).innerHTML = lignes.length
-        ? lignes.map(l => `
-            <tr>
-                <td>${esc(nomProduit(l))}</td>
-                <td class="col-ph">${esc(l.pharmacie)}</td>
-                <td class="qty ${Number(l.quantite) === 0 ? "zero" : ""}">${Number(l.quantite)}</td>
-                <td>${derniereColonne(l)}</td>
-            </tr>
-        `).join("")
-        : `<tr><td colspan="4">${esc(reponse.ok ? messageVide : "Chargement impossible.")}</td></tr>`;
+
+    if (lignes.length === 0) {
+        $(id).innerHTML = `<tr><td colspan="4">${esc(messageVide)}</td></tr>`;
+        return;
+    }
+    $(id).innerHTML = lignes.map(l => `
+        <tr>
+            <td>${esc(nomProduit(l))}</td>
+            <td class="col-ph">${esc(l.pharmacie)}</td>
+            <td class="qty ${Number(l.quantite) === 0 ? "zero" : ""}">${Number(l.quantite)}</td>
+            <td>${derniereColonne(l)}</td>
+        </tr>
+    `).join("");
 }
 
 function afficherExpiration(l) {
-    const date = esc(l.date_expiration.split("-").reverse().join("/"));
-    return Number(l.jours) < 0 ? `<span class="expire">Expiré le ${date}</span>` : date;
+    const date = esc(formaterJour(l.date_expiration));
+    if (Number(l.jours) < 0) return `<span class="expire">Expiré le ${date}</span>`;
+    return date;
 }
 
 /* Informations de la pharmacie du pharmacien */
@@ -170,11 +176,12 @@ function afficherPharmacie(p) {
 
     const stats = rStats.data.data;
     const nbAlertes = rAlertes.ok ? rAlertes.data.data.length : 0;
+    const nbExpirations = rExpirations.ok ? rExpirations.data.data.length : 0;
     dessinerCartes([
         { cle: "medicaments", libelle: "Médicaments référencés", valeur: stats.nb_medicaments },
         { cle: "quantites", libelle: "Unités en stock", valeur: stats.total_quantites },
         { cle: "alertes", libelle: "Stocks en alerte", valeur: nbAlertes },
-        { cle: "expirations", libelle: "Expirés ou bientôt", valeur: rExpirations.ok ? rExpirations.data.data.length : 0 }
+        { cle: "expirations", libelle: "Expirés ou bientôt", valeur: nbExpirations }
     ]);
     dessinerAnneau(stats);
 

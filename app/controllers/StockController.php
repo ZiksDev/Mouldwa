@@ -5,7 +5,7 @@ require_once __DIR__ . '/../models/Pharmacie.php';
 // Gestion du stock d'UNE pharmacie.
 // Pharmacien : l'id de la pharmacie vient de son compte, jamais du formulaire
 //              (il ne voit et ne modifie que le stock de sa pharmacie).
-// Admin      : il choisit la pharmacie avec le paramètre id_pharmacie.
+// Admin      : il choisit la pharmacie avec le paramètre id_pharmacie de l'URL.
 class StockController extends Controller
 {
     //  Fonctions utiles (privées : non appelables depuis l'URL) 
@@ -17,7 +17,7 @@ class StockController extends Controller
         if ($u['role'] !== 'admin') {
             return $this->requirePharmacie();
         }
-        $id = (int) ($_POST['id_pharmacie'] ?? $_GET['id_pharmacie'] ?? 0);
+        $id = (int) ($_GET['id_pharmacie'] ?? 0);
         if (!(new Pharmacie())->trouver($id)) {
             $this->erreur('Choisissez une pharmacie.', 404);
         }

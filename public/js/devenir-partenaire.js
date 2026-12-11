@@ -58,20 +58,32 @@
         formulaire.hidden = false;
     }
 
-    // Premier champ invalide -> message clair + focus. Renvoie true si tout est bon.
-    function verifier() {
-        const champs = formulaire.elements;
-        for (const c of champs) {
-            if (!c.willValidate || c.checkValidity()) continue;
-            c.focus();
-            afficherErreur(c.validity.valueMissing
-                ? "Le champ « " + c.closest("label").firstChild.textContent.trim() + " » est obligatoire."
-                : c.dataset.aide || c.validationMessage);
-            return false;
+    // Renvoie le message d'erreur d'un champ ("" s'il est valide)
+    function erreurDuChamp(champ) {
+        if (!champ.willValidate || champ.checkValidity()) return "";
+        if (champ.validity.valueMissing) {
+            const nom = champ.closest("label").firstChild.textContent.trim();
+            return "Le champ « " + nom + " » est obligatoire.";
         }
-        if (!$("blocCompte").disabled && champs.mot_de_passe.value !== champs.confirmation.value) {
-            champs.confirmation.focus();
+        return champ.dataset.aide || champ.validationMessage;
+    }
+
+    // Affiche la première erreur du formulaire. Renvoie true si tout est bon.
+    function verifier() {
+        for (const champ of formulaire.elements) {
+            const erreur = erreurDuChamp(champ);
+            if (erreur) {
+                afficherErreur(erreur);
+                champ.focus();
+                return false;
+            }
+        }
+
+        const mdp = formulaire.elements.mot_de_passe;
+        const confirmation = formulaire.elements.confirmation;
+        if (mdp.value !== confirmation.value) {   // toujours vides tous les deux si on est connecté
             afficherErreur("Les mots de passe ne correspondent pas.");
+            confirmation.focus();
             return false;
         }
         return true;

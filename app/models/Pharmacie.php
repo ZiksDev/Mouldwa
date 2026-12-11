@@ -100,15 +100,7 @@ class Pharmacie extends Model
     {
         $this->db->begin_transaction();
         try {
-            $statut = 'active';
-            $garde = 0;
-            $horaires = null;
-            $st = $this->db->prepare(
-                'INSERT INTO pharmacie (nom, ville, adresse, telephone, horaires, garde, statut) VALUES (?,?,?,?,?,?,?)'
-            );
-            $st->bind_param('sssssis', $d['nom_pharmacie'], $d['ville'], $d['adresse'], $d['telephone'], $horaires, $garde, $statut);
-            $st->execute();
-            $idPharmacie = $this->db->insert_id;
+            $idPharmacie = $this->creer($d['nom_pharmacie'], $d['ville'], $d['adresse'], $d['telephone'], null, 0, 'active');
 
             if ($idUtilisateur !== null) {
                 $st = $this->db->prepare('UPDATE utilisateur SET id_pharmacie = ? WHERE id_utilisateur = ?');

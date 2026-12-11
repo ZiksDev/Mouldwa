@@ -7,18 +7,6 @@
   const corps = $("tbodyPharmacies");
   const corpsDemandes = $("tbodyDemandes");
 
-  // GET avec paramètres (appel() de api.js n'accepte que page + action)
-  async function lire(url) {
-    try {
-      const res = await fetch(url, { credentials: "same-origin" });
-      let data;
-      try { data = await res.json(); } catch (_) { data = { erreur: "Réponse invalide du serveur." }; }
-      return { ok: res.ok, status: res.status, data };
-    } catch (e) {
-      return { ok: false, status: 0, data: { erreur: "Impossible de contacter le serveur." } };
-    }
-  }
-
   // ---------- Onglets ----------
   document.querySelectorAll(".pm-tab").forEach(b => b.addEventListener("click", () => {
     document.querySelectorAll(".pm-tab").forEach(t => t.classList.toggle("active", t === b));
@@ -29,9 +17,7 @@
 
   // ---------- Pharmacies ----------
   async function chargerPharmacies() {
-    const q = encodeURIComponent($("recherche").value.trim());
-    const s = encodeURIComponent($("fStatut").value);
-    const r = await lire("api.php?page=pharmacie&action=liste&q=" + q + "&statut=" + s);
+    const r = await appel("pharmacie", "liste", null, { q: $("recherche").value.trim(), statut: $("fStatut").value });
     if (r.status === 401 || r.status === 403) { window.location.href = "login.html"; return; }
     if (!r.ok) { notifier(r.data.erreur || "Erreur de chargement.", true); return; }
     pharmacies = r.data.data || [];

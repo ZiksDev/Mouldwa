@@ -14,6 +14,7 @@
   --radius:20px;
 }
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 body{margin:0;font-family:'Poppins',system-ui,sans-serif;background:var(--bg);color:var(--text)}
 svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 button{font-family:inherit;cursor:pointer}
@@ -92,10 +93,10 @@ h1{margin:0;font-size:28px;font-weight:700}
 .legend i{width:14px;height:14px;border-radius:50%}
 
 /* Tableau */
-.table-wrap{overflow-x:auto;border:1px solid #e6eef3;border-radius:12px}
+.table-wrap{overflow:auto;max-height:300px;border:1px solid #e6eef3;border-radius:12px}
 table{width:100%;border-collapse:collapse;font-size:13px}
-th,td{padding:12px 14px;text-align:left;border-bottom:1px solid #e6eef3;white-space:nowrap}
-th{background:#f4f8fa;font-weight:600;font-size:14px}
+th,td{padding:11px 9px;text-align:left;border-bottom:1px solid #e6eef3}
+th{position:sticky;top:0;white-space:nowrap;background:#f4f8fa;font-weight:600;font-size:14px}
 tr:last-child td{border-bottom:0}
 td.qty{font-weight:600}
 td.qty.zero{color:#c0372c}
@@ -141,7 +142,6 @@ tbody tr.hit{background:#fff6dc}
 
 /* Bandeau d'information (pharmacie désactivée, compte non lié…) */
 .banner{background:#fff4d6;color:#6b4a00;border-radius:14px;padding:14px 18px;font-size:14px;font-weight:500}
-.banner[hidden]{display:none}
 .banner.error{background:#fde8e6;color:#8c2118}
 .brand-icon{background:none!important}
 .brand-icon img{width:34px;height:34px;border-radius:9px;display:block}
@@ -150,15 +150,10 @@ tbody tr.hit{background:#fff6dc}
 .btn-stock{background:var(--green);color:#fff;border-radius:12px;padding:12px 22px;font-size:14px;font-weight:600;text-decoration:none}
 .btn-stock:hover{background:#178a4d}
 .pharmacie{display:flex;flex-wrap:wrap;gap:18px 48px;justify-content:space-between;align-items:center}
-.pharmacie[hidden]{display:none}
 .pharmacie p{margin:4px 0 0;color:var(--muted);font-size:14px}
 .pharmacie dl{display:flex;flex-wrap:wrap;gap:14px 36px;margin:0}
 .pharmacie dt{font-size:12px;color:var(--muted)}
 .pharmacie dd{margin:2px 0 0;font-size:15px;font-weight:600}
 .une-pharmacie .col-ph{display:none}
-.table-wrap{max-height:300px;overflow-y:auto}
-.table-wrap th{position:sticky;top:0}
 .expire{color:#c0372c;font-weight:600}
 .search-card{grid-column:1/-1}
-.badge[hidden]{display:none}
-.grid th,.grid td{padding:11px 9px}.grid td{white-space:normal}
