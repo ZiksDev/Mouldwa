@@ -101,7 +101,7 @@ function lien(array $extra): string {
       <div class="frame-wrapper">
         <div class="frame">
           <a href="index.php" class="nav" style="text-decoration:none;"><div class="div">Accueil</div></a>
-          <a href="public/signup.html" id="lien-espace" class="accueil-wrapper" style="text-decoration:none;"><div class="div">Espace pharmacien</div></a>
+          <a href="public/login.html?suite=dashboard.html" id="lien-espace" class="accueil-wrapper" style="text-decoration:none;"><div class="div">Espace pharmacien</div></a>
           <a href="public/devenir-partenaire.html" id="lien-devenir" class="accueil-wrapper" style="text-decoration:none;"><div class="div">Devenir partenaire</div></a>
         </div>
       </div>

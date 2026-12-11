@@ -1,305 +1,179 @@
-// Page "Gestion des stocks" : liste, recherche, filtre, ajout / modification / suppression.
-// Tout passe par api.php?page=stock&action=...
-const API = "api.php?page=stock";
+// Gestion du stock. Pharmacien : sa pharmacie. Admin : la pharmacie choisie dans la liste.
+// Utilise api.js : appel(), esc(), $(), nomProduit(), notifier().
+(function () {
+  const corps = $("tbody");
+  const formulaire = $("formulaire");
+  const champs = formulaire.elements;
+  const PILULES = { "Disponible": "on", "Stock faible": "garde", "Rupture": "off", "Expiré": "off" };
 
-// ---------- Éléments de la page ----------
-const tbody = document.getElementById("tbody");
-const champRecherche = document.getElementById("recherche");
-const boutonFiltre = document.getElementById("btn-filtre");
-const labelFiltre = document.getElementById("filtre-label");
+  let stock = [];
+  let action = "";          // action du formulaire ouvert : ajouter, retirer ou modifier
+  let ligne = null;         // ligne de stock concernée (null = nouveau médicament)
+  let idPharmacie = "";     // rempli seulement pour l'admin
+  let minuteur = null;
+  let numeroRequete = 0;
 
-// Interface centrale (ajout / modification / suppression)
-const overlay = document.getElementById("stockModal");
-const titre = document.getElementById("stockModalTitle");
-const boutonValider = document.getElementById("stockSubmitBtn");
-const formStock = document.getElementById("stockForm");
-const formSuppression = document.getElementById("deleteStockForm");
-const messageForm = document.getElementById("stockMessage");
-const champNom = document.getElementById("nom");
-const champQuantite = document.getElementById("quantite");
-const champDate = document.getElementById("date");
-const sectionSuppression = document.querySelector(".delete-section");
-const separateur = document.querySelector(".form-divider");
+  const dateFr = (iso) => iso ? iso.split("-").reverse().join("/") : "—";
+  const nomComplet = (m) => nomProduit(m) + (m.forme ? " (" + m.forme + ")" : "");
 
-// ---------- État ----------
-let ligneEnCours = null;      // null = ajout ; sinon la ligne de stock modifiée
-let catalogue = {};           // "doliprane 1000 mg (comprimé)" -> id_medicament
-const FILTRES = ["", "Disponible", "Stock faible", "Rupture"];
-let numeroFiltre = 0;
+  // Appel à l'API stock avec la pharmacie choisie (ignorée par le serveur pour un pharmacien)
+  function api(nomAction, donnees = null, params = {}) {
+    return donnees
+      ? appel("stock", nomAction, { ...donnees, id_pharmacie: idPharmacie })
+      : appel("stock", nomAction, null, { ...params, id_pharmacie: idPharmacie });
+  }
 
-// ---------- Outils ----------
+  function ligneMessage(texte) {
+    corps.innerHTML = `<tr><td colspan="6" class="pm-empty">${esc(texte)}</td></tr>`;
+  }
 
-// Appelle l'API. Renvoie les données, ou lève une Error avec le message du serveur.
-async function appeler(action, params, post) {
-    let url = API + "&action=" + action;
-    const options = {};
-    if (post) {
-        options.method = "POST";
-        options.body = params;
-    } else if (params) {
-        url += "&" + new URLSearchParams(params).toString();
+  // ---------- Liste ----------
+  async function charger() {
+    const numero = ++numeroRequete;
+    const r = await api("liste", null, { q: $("recherche").value.trim(), statut: $("fStatut").value });
+    if (numero !== numeroRequete) return;   // une recherche plus récente est en cours
+    if (r.status === 401) { window.location.href = "login.html?suite=stock.html"; return; }
+    if (!r.ok) return ligneMessage(r.data.erreur || "Erreur de chargement.");
+
+    stock = r.data.stock;
+    $("sDispo").textContent = r.data.stats["Disponible"];
+    $("sFaible").textContent = r.data.stats["Stock faible"];
+    $("sRupture").textContent = r.data.stats["Rupture"];
+    $("sExpire").textContent = r.data.stats["Expiré"];
+
+    if (!stock.length) {
+      return ligneMessage($("recherche").value || $("fStatut").value
+        ? "Aucun médicament ne correspond à cette recherche."
+        : "Le stock est vide. Cliquez sur « Ajouter au stock » pour commencer.");
+    }
+    corps.innerHTML = stock.map(l => `
+      <tr>
+        <td class="nom">${esc(nomProduit(l))}<small>${esc(l.forme || "")}</small></td>
+        <td><b>${l.quantite}</b></td>
+        <td>${l.seuil_alerte}</td>
+        <td>${dateFr(l.date_expiration)}</td>
+        <td><span class="pill ${PILULES[l.statut]}">${esc(l.statut)}</span></td>
+        <td>
+          <button type="button" class="act ok" data-a="ajouter" data-id="${l.id_stock}">Ajouter</button>
+          <button type="button" class="act" data-a="retirer" data-id="${l.id_stock}" ${l.quantite > 0 ? "" : "disabled"}>Retirer</button>
+          <button type="button" class="act" data-a="modifier" data-id="${l.id_stock}">Modifier</button>
+          <button type="button" class="act danger" data-a="supprimer" data-id="${l.id_stock}">Supprimer</button>
+        </td>
+      </tr>`).join("");
+  }
+
+  // ---------- Formulaire ----------
+  function ouvrir(nouvelleAction, l) {
+    action = nouvelleAction;
+    ligne = l;
+    formulaire.reset();
+    $("formErreur").hidden = true;
+
+    const textes = {
+      ajouter:  { titre: "Ajouter", quantite: "Quantité à ajouter *", bouton: "Ajouter", champs: ["quantite", "date"] },
+      retirer:  { titre: "Retirer", quantite: "Quantité à retirer *", bouton: "Retirer", champs: ["quantite"] },
+      modifier: { titre: "Modifier", quantite: "Quantité en stock *", bouton: "Enregistrer", champs: ["quantite", "seuil", "date"] }
+    }[action];
+    const visibles = l ? textes.champs : ["medicament", "quantite", "seuil", "date"];
+    formulaire.querySelectorAll("[data-champ]").forEach(el => { el.hidden = !visibles.includes(el.dataset.champ); });
+    $("modalTitre").textContent = l ? textes.titre + " : " + nomComplet(l) : "Ajouter au stock";
+    $("labelQuantite").textContent = textes.quantite;
+    $("btnValider").textContent = textes.bouton;
+
+    champs.quantite.min = action === "modifier" ? 0 : 1;
+    if (!l) champs.seuil_alerte.value = 5;
+    if (action === "modifier") {
+      champs.quantite.value = l.quantite;
+      champs.seuil_alerte.value = l.seuil_alerte;
+      champs.date_expiration.value = l.date_expiration || "";
     }
 
-    let reponse;
-    try {
-        reponse = await fetch(url, options);
-    } catch (e) {
-        throw new Error("Impossible de contacter le serveur.");
-    }
-    let data = null;
-    try {
-        data = await reponse.json();
-    } catch (e) {}
-
-    // Pas connecté ou pas pharmacien : retour à la connexion
-    if (reponse.status === 401 || reponse.status === 403) {
-        window.location.href = "login.html";
-        throw new Error("Connexion requise.");
-    }
-    if (!reponse.ok) {
-        throw new Error((data && data.erreur) || "Erreur serveur.");
-    }
-    return data;
-}
-
-// "Doliprane 1000 mg (Comprimé)"
-function nomComplet(m) {
-    let nom = m.nom;
-    if (m.dosage) nom += " " + m.dosage;
-    if (m.forme) nom += " (" + m.forme + ")";
-    return nom;
-}
-
-// "2028-06-30" -> "30/06/2028"
-function formaterDate(iso) {
-    if (!iso) return "—";
-    return iso.split("-").reverse().join("/");
-}
-
-// Pastille de statut : rouge = rupture ou expiré, orange = stock faible, vert = disponible
-function classeStatut(l) {
-    if (l.statut === "Rupture" || l.expire) return "expired";
-    if (l.statut === "Stock faible") return "low";
-    return "available";
-}
-
-// Crée une cellule <td> avec du texte (textContent = pas de risque XSS)
-function cellule(texte) {
-    const td = document.createElement("td");
-    td.textContent = texte;
-    return td;
-}
-
-// Crée un bouton avec une icône
-function boutonIcone(titreBouton, image, auClic) {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.className = "icon-btn";
-    b.title = titreBouton;
-    const img = document.createElement("img");
-    img.src = image;
-    img.alt = titreBouton;
-    b.appendChild(img);
-    b.addEventListener("click", auClic);
-    return b;
-}
-
-// ---------- Tableau, cartes et historique ----------
-
-function creerLigne(l) {
-    const tr = document.createElement("tr");
-    tr.appendChild(cellule(nomComplet(l)));
-    tr.appendChild(cellule(l.quantite));
-    tr.appendChild(cellule(formaterDate(l.date_expiration)));
-
-    const tdStatut = document.createElement("td");
-    const pastille = document.createElement("span");
-    pastille.className = "status " + classeStatut(l);
-    pastille.title = l.expire ? "Expiré" : l.statut;
-    tdStatut.appendChild(pastille);
-    tr.appendChild(tdStatut);
-
-    const tdActions = document.createElement("td");
-    tdActions.className = "actions";
-    tdActions.appendChild(boutonIcone("Modifier", "images/edit.svg", () => ouvrir("edit", l)));
-    tdActions.appendChild(boutonIcone("Supprimer", "images/delete.svg", () => supprimer(l)));
-    tr.appendChild(tdActions);
-    return tr;
-}
-
-// Charge la liste (recherche + filtre) et remplit les cartes
-async function chargerListe() {
-    try {
-        const data = await appeler("liste", { q: champRecherche.value, statut: FILTRES[numeroFiltre] });
-        document.getElementById("stat-total").textContent = data.stats.total;
-        document.getElementById("stat-dispo").textContent = data.stats.disponible;
-        document.getElementById("stat-restant").textContent = data.stats.alerte;
-
-        tbody.innerHTML = "";
-        if (data.stock.length === 0) {
-            const tr = document.createElement("tr");
-            const td = cellule("Aucun médicament trouvé.");
-            td.colSpan = 5;
-            tr.appendChild(td);
-            tbody.appendChild(tr);
-        }
-        data.stock.forEach((l) => tbody.appendChild(creerLigne(l)));
-    } catch (e) {
-        alert(e.message);
-    }
-}
-
-// Recharge la liste après une modification
-function toutRecharger() {
-    chargerListe();
-}
-
-// ---------- Catalogue (liste de saisie du nom) ----------
-async function chargerCatalogue() {
-    try {
-        const data = await appeler("medicaments");
-        const liste = document.getElementById("liste-medicaments");
-        liste.innerHTML = "";
-        catalogue = {};
-        data.medicaments.forEach((m) => {
-            const libelle = nomComplet(m);
-            catalogue[libelle.toLowerCase()] = m.id_medicament;
-            const option = document.createElement("option");
-            option.value = libelle;
-            liste.appendChild(option);
-        });
-    } catch (e) {}
-}
-
-// ---------- Interface centrale ----------
-
-function afficherMessage(texte) {
-    messageForm.textContent = texte;
-    messageForm.hidden = false;
-}
-
-// mode = "add" ou "edit" (l = la ligne de stock cliquée)
-function ouvrir(mode, l) {
-    messageForm.hidden = true;
-    formStock.reset();
-    formSuppression.reset();
-
-    if (mode === "edit" && l) {
-        ligneEnCours = l;
-        titre.textContent = "Modifier le stock";
-        boutonValider.textContent = "Enregistrer";
-        document.getElementById("label-quantite").textContent = "Quantité en stock";
-        champNom.value = nomComplet(l);
-        champNom.readOnly = true;
-        champQuantite.value = l.quantite;
-        champDate.value = l.date_expiration || "";
-
-        // Partie suppression : informations en lecture seule
-        document.getElementById("nom-suppression").value = nomComplet(l);
-        document.getElementById("quantite-suppression").value = l.quantite;
-        document.getElementById("date-suppression").value = l.date_expiration || "";
-        ["nom-suppression", "quantite-suppression", "date-suppression"].forEach((id) => {
-            document.getElementById(id).readOnly = true;
-        });
-        sectionSuppression.style.display = "";
-        separateur.style.display = "";
-    } else {
-        ligneEnCours = null;
-        titre.textContent = "Ajouter un médicament";
-        boutonValider.textContent = "Ajouter";
-        document.getElementById("label-quantite").textContent = "Quantité à ajouter";
-        champNom.readOnly = false;
-        // Rien à supprimer en mode ajout
-        sectionSuppression.style.display = "none";
-        separateur.style.display = "none";
+    $("aide").hidden = !l || action === "modifier";
+    if (l) {
+      $("aide").textContent = l.quantite + " unité(s) en stock actuellement."
+        + (action === "ajouter" ? " Laissez la date vide pour garder celle enregistrée." : "");
     }
 
-    overlay.classList.add("is-open");
-    overlay.setAttribute("aria-hidden", "false");
-    champNom.focus();
-}
+    $("overlay").hidden = false;
+    (l ? champs.quantite : champs.id_medicament).focus();
+  }
+  function fermer() { $("overlay").hidden = true; }
 
-function fermer() {
-    overlay.classList.remove("is-open");
-    overlay.setAttribute("aria-hidden", "true");
-}
+  function erreur(texte) {
+    $("formErreur").textContent = texte;
+    $("formErreur").hidden = false;
+  }
 
-// ---------- Envoi des formulaires ----------
-
-// Ajouter une quantité (nouveau médicament ou existant) / modifier la quantité
-formStock.addEventListener("submit", async (e) => {
+  formulaire.addEventListener("submit", async (e) => {
     e.preventDefault();
-    messageForm.hidden = true;
+    if (!ligne && !champs.id_medicament.value) return erreur("Choisissez un médicament.");
 
-    const donnees = new FormData();
-    donnees.append("quantite", champQuantite.value);
-    donnees.append("date_expiration", champDate.value);
+    $("btnValider").disabled = true;
+    const r = await api(action, {
+      id_stock: ligne ? ligne.id_stock : "",
+      id_medicament: ligne ? ligne.id_medicament : champs.id_medicament.value,
+      quantite: champs.quantite.value,
+      seuil_alerte: champs.seuil_alerte.value,
+      date_expiration: champs.date_expiration.value
+    });
+    $("btnValider").disabled = false;
+    if (!r.ok) return erreur(r.data.erreur || "Échec de l'enregistrement.");
+    fermer();
+    notifier(r.data.message);
+    charger();
+  });
 
-    let action;
-    if (ligneEnCours) {
-        action = "modifier";
-        donnees.append("id_stock", ligneEnCours.id_stock);
-    } else {
-        action = "ajouter";
-        const id = catalogue[champNom.value.trim().toLowerCase()];
-        if (!id) {
-            afficherMessage("Choisissez un médicament dans la liste proposée.");
-            return;
-        }
-        donnees.append("id_medicament", id);
+  async function supprimer(l) {
+    const question = "Supprimer " + nomComplet(l) + " du stock ?"
+      + (l.quantite > 0 ? " Les " + l.quantite + " unité(s) restantes seront retirées." : "");
+    if (!window.confirm(question)) return;
+    const r = await api("supprimer", { id_stock: l.id_stock, forcer: "1" });
+    if (!r.ok) return notifier(r.data.erreur || "Échec.", true);
+    notifier(r.data.message);
+    charger();
+  }
+
+  // ---------- Événements ----------
+  corps.addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-a]");
+    if (!b) return;
+    const l = stock.find(x => String(x.id_stock) === b.dataset.id);
+    if (b.dataset.a === "supprimer") supprimer(l);
+    else ouvrir(b.dataset.a, l);
+  });
+  $("btnAjouter").addEventListener("click", () => ouvrir("ajouter", null));
+  $("btnAnnuler").addEventListener("click", fermer);
+  $("overlay").addEventListener("click", (e) => { if (e.target === $("overlay")) fermer(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") fermer(); });
+  $("recherche").addEventListener("input", () => { clearTimeout(minuteur); minuteur = setTimeout(charger, 250); });
+  $("fStatut").addEventListener("change", charger);
+  $("fPharmacie").addEventListener("change", () => { idPharmacie = $("fPharmacie").value; charger(); });
+
+  // ---------- Démarrage ----------
+  (async function () {
+    const moi = await appel("auth", "utilisateurConnecte");
+    if (!moi.ok) return ligneMessage(moi.data.erreur || "Erreur de chargement.");
+    if (!moi.data.connecte) { window.location.href = "login.html?suite=stock.html"; return; }
+
+    if (moi.data.role === "admin") {
+      const r = await appel("pharmacie", "liste");
+      if (!r.ok) return ligneMessage(r.data.erreur || "Erreur de chargement.");
+      if (!r.data.data.length) return ligneMessage("Aucune pharmacie enregistrée.");
+      $("fPharmacie").innerHTML = r.data.data.map(p =>
+        `<option value="${p.id_pharmacie}">${esc(p.nom + " – " + p.ville)}</option>`).join("");
+      $("choixPharmacie").hidden = false;
+      idPharmacie = $("fPharmacie").value;
+    } else if (!moi.data.id_pharmacie) {
+      window.location.href = "devenir-partenaire.html";
+      return;
     }
 
-    try {
-        await appeler(action, donnees, true);
-        fermer();
-        toutRecharger();
-    } catch (err) {
-        afficherMessage(err.message);
+    const r = await api("medicaments");
+    if (r.ok) {
+      champs.id_medicament.innerHTML = '<option value="">Choisir dans le catalogue…</option>'
+        + r.data.medicaments.map(m => `<option value="${m.id_medicament}">${esc(nomComplet(m))}</option>`).join("");
+      $("btnAjouter").disabled = false;
     }
-});
-
-// Supprimer (depuis la partie suppression de l'interface)
-formSuppression.addEventListener("submit", (e) => {
-    e.preventDefault();
-    if (ligneEnCours) supprimer(ligneEnCours);
-});
-
-async function supprimer(l) {
-    if (!confirm("Retirer " + nomComplet(l) + " du stock ?")) return;
-    const donnees = new FormData();
-    donnees.append("id_stock", l.id_stock);
-    try {
-        await appeler("supprimer", donnees, true);
-        fermer();
-        toutRecharger();
-    } catch (err) {
-        // Dans l'interface ouverte : message dedans ; sinon alerte
-        if (overlay.classList.contains("is-open")) afficherMessage(err.message);
-        else alert(err.message);
-    }
-}
-
-// ---------- Événements ----------
-document.querySelectorAll('[data-mode="add"]').forEach((b) => {
-    b.addEventListener("click", () => ouvrir("add", null));
-});
-document.querySelectorAll(".close-stock-modal").forEach((b) => b.addEventListener("click", fermer));
-overlay.addEventListener("click", (e) => {
-    if (e.target === overlay) fermer();
-});
-document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && overlay.classList.contains("is-open")) fermer();
-});
-
-champRecherche.addEventListener("input", chargerListe);
-
-// Le bouton "Filtres" passe au statut suivant : Tous -> Disponible -> Stock faible -> Rupture
-boutonFiltre.addEventListener("click", () => {
-    numeroFiltre = (numeroFiltre + 1) % FILTRES.length;
-    labelFiltre.textContent = FILTRES[numeroFiltre] || "Filtres";
-    chargerListe();
-});
-
-// Démarrage
-chargerCatalogue();
-toutRecharger();
+    charger();
+  })();
+})();

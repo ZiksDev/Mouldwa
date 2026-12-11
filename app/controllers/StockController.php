@@ -1,30 +1,41 @@
 <?php
 require_once __DIR__ . '/../models/Stock.php';
+require_once __DIR__ . '/../models/Pharmacie.php';
 
-// Gestion du stock d'UNE pharmacie (réservé au pharmacien connecté).
-// L'id de la pharmacie vient toujours de la session, jamais du formulaire :
-// chaque pharmacien ne voit et ne modifie que le stock de sa pharmacie.
+// Gestion du stock d'UNE pharmacie.
+// Pharmacien : l'id de la pharmacie vient de son compte, jamais du formulaire
+//              (il ne voit et ne modifie que le stock de sa pharmacie).
+// Admin      : il choisit la pharmacie avec le paramètre id_pharmacie.
 class StockController extends Controller
 {
     //  Fonctions utiles (privées : non appelables depuis l'URL) 
 
-    // Statut calculé (il n'est pas stocké en base)
-    private function statut($quantite, $seuil)
+    // Pharmacie concernée par la requête (voir les règles en haut du fichier)
+    private function pharmacieCourante()
     {
-        if ($quantite == 0) {
-            return 'Rupture';
+        $u = $this->requireLogin();
+        if ($u['role'] !== 'admin') {
+            return $this->requirePharmacie();
         }
-        if ($quantite <= $seuil) {
-            return 'Stock faible';
+        $id = (int) ($_POST['id_pharmacie'] ?? $_GET['id_pharmacie'] ?? 0);
+        if (!(new Pharmacie())->trouver($id)) {
+            $this->erreur('Choisissez une pharmacie.', 404);
         }
-        return 'Disponible';
+        return $id;
     }
 
-    // Ajoute statut et "expire" à une ligne de stock
+    // Ajoute le statut (calculé, il n'est pas stocké en base) à une ligne de stock
     private function completer($ligne)
     {
-        $ligne['statut'] = $this->statut($ligne['quantite'], $ligne['seuil_alerte']);
-        $ligne['expire'] = $ligne['date_expiration'] !== null && $ligne['date_expiration'] < date('Y-m-d');
+        if ($ligne['quantite'] == 0) {
+            $ligne['statut'] = 'Rupture';
+        } elseif ($ligne['date_expiration'] !== null && $ligne['date_expiration'] < date('Y-m-d')) {
+            $ligne['statut'] = 'Expiré';
+        } elseif ($ligne['quantite'] <= $ligne['seuil_alerte']) {
+            $ligne['statut'] = 'Stock faible';
+        } else {
+            $ligne['statut'] = 'Disponible';
+        }
         return $ligne;
     }
 
@@ -63,28 +74,23 @@ class StockController extends Controller
 
     // Actions 
 
-    // GET : q (recherche), statut (Disponible / Stock faible / Rupture)
+    // GET : q (recherche), statut (Disponible / Stock faible / Rupture / Expiré)
     // Renvoie la liste (quantité, date d'expiration, statut) + les chiffres des cartes
     public function liste()
     {
-        $idPharmacie = $this->requirePharmacie();
+        $idPharmacie = $this->pharmacieCourante();
         $recherche   = trim($_GET['q'] ?? '');
         $filtre      = trim($_GET['statut'] ?? '');
 
         $modele = new Stock();
         $stock = [];
-        $stats = ['total' => 0, 'disponible' => 0, 'alerte' => 0];
+        $stats = ['Disponible' => 0, 'Stock faible' => 0, 'Rupture' => 0, 'Expiré' => 0];
 
         foreach ($modele->liste($idPharmacie, $recherche) as $ligne) {
             $ligne = $this->completer($ligne);
 
             // Les cartes comptent tout le stock (avant le filtre de statut)
-            $stats['total']++;
-            if ($ligne['statut'] === 'Disponible') {
-                $stats['disponible']++;
-            } else {
-                $stats['alerte']++;
-            }
+            $stats[$ligne['statut']]++;
 
             if ($filtre === '' || $filtre === $ligne['statut']) {
                 $stock[] = $ligne;
@@ -96,7 +102,7 @@ class StockController extends Controller
     // GET : id_stock -> une ligne de stock
     public function get()
     {
-        $idPharmacie = $this->requirePharmacie();
+        $idPharmacie = $this->pharmacieCourante();
         $modele = new Stock();
         $ligne = $modele->trouver($idPharmacie, (int) ($_GET['id_stock'] ?? 0));
         if (!$ligne) {
@@ -108,7 +114,7 @@ class StockController extends Controller
     // GET : catalogue des médicaments (pour choisir le médicament à ajouter)
     public function medicaments()
     {
-        $this->requirePharmacie();
+        $this->requireLogin();
         $modele = new Stock();
         $this->json(['medicaments' => $modele->catalogue()]);
     }
@@ -119,7 +125,7 @@ class StockController extends Controller
     public function ajouter()
     {
         $this->exigerPost();
-        $idPharmacie = $this->requirePharmacie();
+        $idPharmacie = $this->pharmacieCourante();
 
         $idMedicament = (int) ($_POST['id_medicament'] ?? 0);
         $quantite = $this->lireEntier('quantite', 1, 'La quantité à ajouter doit être un entier supérieur à 0.');
@@ -145,7 +151,7 @@ class StockController extends Controller
     public function modifier()
     {
         $this->exigerPost();
-        $idPharmacie = $this->requirePharmacie();
+        $idPharmacie = $this->pharmacieCourante();
 
         $idStock  = (int) ($_POST['id_stock'] ?? 0);
         $quantite = $this->lireEntier('quantite', 0, 'La quantité doit être un entier positif ou nul.');
@@ -166,7 +172,7 @@ class StockController extends Controller
     public function retirer()
     {
         $this->exigerPost();
-        $idPharmacie = $this->requirePharmacie();
+        $idPharmacie = $this->pharmacieCourante();
 
         $idStock  = (int) ($_POST['id_stock'] ?? 0);
         $quantite = $this->lireEntier('quantite', 1, 'La quantité à retirer doit être un entier supérieur à 0.');
@@ -183,12 +189,12 @@ class StockController extends Controller
         $this->json(['ok' => true, 'message' => 'Quantité retirée du stock.']);
     }
 
-    // POST : id_stock
-    // Règle : on ne supprime une ligne que si son stock est vide (quantité = 0)
+    // POST : id_stock, forcer (facultatif)
+    // Règle : on ne supprime une ligne non vide que si l'utilisateur l'a confirmé (forcer = 1)
     public function supprimer()
     {
         $this->exigerPost();
-        $idPharmacie = $this->requirePharmacie();
+        $idPharmacie = $this->pharmacieCourante();
 
         $idStock = (int) ($_POST['id_stock'] ?? 0);
         $modele = new Stock();
@@ -196,7 +202,7 @@ class StockController extends Controller
         if (!$ligne) {
             $this->erreur('Ligne de stock introuvable.', 404);
         }
-        if ($ligne['quantite'] > 0) {
+        if ($ligne['quantite'] > 0 && ($_POST['forcer'] ?? '') !== '1') {
             $this->erreur('Impossible de supprimer : il reste ' . $ligne['quantite']
                 . ' unité(s) en stock. Retirez-les d\'abord.', 409);
         }

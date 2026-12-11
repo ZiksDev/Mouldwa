@@ -41,16 +41,42 @@
                     <h1 id="salut">Bonjour !</h1>
                     <p class="sub" id="sous">Chargement…</p>
                     </div>
-                    <div class="date-btn"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg><span id="today"></span></div>
+                    <a class="btn-stock" href="stock.html">Gérer le stock</a>
                 </div>
 
                 <div class="banner" id="banner" role="status" hidden></div>
 
+                <!-- Pharmacien seulement : sa pharmacie, telle que les patients la voient -->
+                <section class="card pharmacie" id="pharmacie" hidden>
+                    <div><h2 id="phNom"></h2><p id="phAdresse"></p></div>
+                    <dl>
+                        <div><dt>Téléphone</dt><dd id="phTel"></dd></div>
+                        <div><dt>Horaires</dt><dd id="phHoraires"></dd></div>
+                        <div><dt>De garde</dt><dd id="phGarde"></dd></div>
+                    </dl>
+                </section>
+
                 <section class="stats" id="stats" aria-label="Chiffres clés"></section>
 
                 <div class="grid">
+                    <section class="card" id="alertes">
+                    <div class="card-head"><h2>À réapprovisionner</h2></div>
+                    <div class="table-wrap"><table>
+                        <thead><tr><th>Produit</th><th class="col-ph">Pharmacie</th><th>Quantité</th><th>Seuil</th></tr></thead>
+                        <tbody id="tbodyAlertes"></tbody>
+                    </table></div>
+                    </section>
+
+                    <section class="card">
+                    <div class="card-head"><h2>Expirés ou expirant sous 90 jours</h2></div>
+                    <div class="table-wrap"><table>
+                        <thead><tr><th>Produit</th><th class="col-ph">Pharmacie</th><th>Quantité</th><th>Expiration</th></tr></thead>
+                        <tbody id="tbodyExpirations"></tbody>
+                    </table></div>
+                    </section>
+
                     <section class="card chart-card">
-                    <h2><svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Statistiques des stocks</h2>
+                    <h2>État du stock</h2>
                     <div class="chart-body">
                         <div class="donut" id="donut"><span id="donutValue">0%</span></div>
                         <ul class="legend" id="legend"></ul>
@@ -58,28 +84,21 @@
                     </section>
 
                     <section class="card table-card">
-                    <div class="card-head"><h2><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Dernières mises à jour</h2></div>
+                    <div class="card-head"><h2>Dernières mises à jour</h2></div>
                     <div class="table-wrap"><table>
-                        <thead><tr><th>Produit</th><th>Pharmacie</th><th>Quantité</th><th>Date</th></tr></thead>
+                        <thead><tr><th>Produit</th><th class="col-ph">Pharmacie</th><th>Quantité</th><th>Date</th></tr></thead>
                         <tbody id="tbody"></tbody>
                     </table></div>
                     </section>
 
                     <section class="card search-card">
-                    <h2><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Recherche rapide</h2>
+                    <h2>Recherche rapide</h2>
                     <form id="searchForm" class="search">
                         <label for="q" class="sr-only">Nom du médicament</label>
-                        <input id="q" type="text" placeholder="Nom du médicament..." autocomplete="off">
+                        <input id="q" type="text" placeholder="Nom ou substance du médicament" autocomplete="off">
                         <button type="submit" aria-label="Rechercher"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
                     </form>
-                    <p class="hint">Exemples : Paracétamol, Amoxicilline...</p>
                     <p class="result" id="result" role="status"></p>
-                    </section>
-
-                    <section class="card system">
-                    <svg viewBox="0 0 24 24" class="shield"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z" fill="#1e9e5a" stroke="none"/><path d="m8.5 12 2.5 2.5 4.5-5" stroke="#fff" stroke-width="2.2"/></svg>
-                    <div><strong>Système sécurisé et à jour</strong><span id="lastUpdate">Dernière mise à jour : —</span></div>
-                    <svg viewBox="0 0 120 40" class="pulse"><path d="M0 22h34l6-14 8 28 7-22 5 8h60" fill="none" stroke="#1e9e5a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
                     </section>
                 </div>
                 </main>

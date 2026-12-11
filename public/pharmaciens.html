@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mouldwa – Gestion des pharmaciens</title>
+  <link rel="icon" type="image/png" href="images/logo.png">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style/layout.css">
+  <link rel="stylesheet" href="style/pharmacies.css">
+</head>
+<body>
+<div class="app">
+  <div id="mw-sidebar" data-page="pharmaciens"></div>
+
+  <main class="pm-main">
+    <header class="pm-top">
+      <div class="pm-crumb">Administration / <b>Gestion des pharmaciens</b></div>
+      <div class="pm-user"><span id="mwNom">Mon compte</span><span class="pm-avatar" id="mwIni">M</span></div>
+    </header>
+
+    <section class="pm-content">
+      <div class="pm-head">
+        <div>
+          <h1>Gestion des pharmaciens</h1>
+          <p>Créez les comptes des pharmaciens et liez chacun à sa pharmacie.</p>
+        </div>
+        <button class="pm-btn" id="btnAjouter" type="button">+ Ajouter un pharmacien</button>
+      </div>
+
+      <div class="pm-stats">
+        <div class="pm-stat"><span id="sTotal">0</span><small>Pharmaciens</small></div>
+        <div class="pm-stat"><span id="sLies">0</span><small>Liés à une pharmacie</small></div>
+        <div class="pm-stat"><span id="sLibres">0</span><small>Sans pharmacie</small></div>
+      </div>
+
+      <div class="pm-card">
+        <div class="pm-filters">
+          <input type="search" id="recherche" aria-label="Rechercher" placeholder="Rechercher (nom, email, pharmacie)…">
+          <select id="fLien" aria-label="Filtrer">
+            <option value="">Tous les comptes</option>
+            <option value="lie">Liés à une pharmacie</option>
+            <option value="libre">Sans pharmacie</option>
+          </select>
+        </div>
+        <div class="pm-table-wrap">
+          <table>
+            <thead><tr><th>Pharmacien</th><th>Pharmacie</th><th>Compte créé le</th><th>Actions</th></tr></thead>
+            <tbody id="tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Fenêtre ajouter / modifier -->
+<div class="pm-overlay" id="overlay" hidden>
+  <div class="pm-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitre">
+    <h2 id="modalTitre">Ajouter un pharmacien</h2>
+    <form id="formulaire" novalidate>
+      <input type="hidden" name="id_utilisateur">
+      <div class="pm-grid">
+        <label>Nom complet *<input type="text" name="nom" maxlength="100" autocomplete="off"></label>
+        <label>Email *<input type="email" name="email" maxlength="150" autocomplete="off"></label>
+        <label class="full">Pharmacie<select name="id_pharmacie"></select></label>
+        <label class="full"><span id="labelMdp">Mot de passe *</span><input type="password" name="mot_de_passe" autocomplete="new-password" placeholder="6 caractères minimum"></label>
+      </div>
+      <p class="pm-error" id="formErreur" role="alert" hidden></p>
+      <div class="pm-actions">
+        <button type="button" class="pm-btn light" id="btnAnnuler">Annuler</button>
+        <button type="submit" class="pm-btn">Enregistrer</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="js/api.js"></script>
+<script src="js/layout.js"></script>
+<script src="js/pharmaciens.js"></script>
+</body>
+</html>

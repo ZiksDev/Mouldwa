@@ -145,3 +145,20 @@ tbody tr.hit{background:#fff6dc}
 .banner.error{background:#fde8e6;color:#8c2118}
 .brand-icon{background:none!important}
 .brand-icon img{width:34px;height:34px;border-radius:9px;display:block}
+
+/* Espace pharmacien */
+.btn-stock{background:var(--green);color:#fff;border-radius:12px;padding:12px 22px;font-size:14px;font-weight:600;text-decoration:none}
+.btn-stock:hover{background:#178a4d}
+.pharmacie{display:flex;flex-wrap:wrap;gap:18px 48px;justify-content:space-between;align-items:center}
+.pharmacie[hidden]{display:none}
+.pharmacie p{margin:4px 0 0;color:var(--muted);font-size:14px}
+.pharmacie dl{display:flex;flex-wrap:wrap;gap:14px 36px;margin:0}
+.pharmacie dt{font-size:12px;color:var(--muted)}
+.pharmacie dd{margin:2px 0 0;font-size:15px;font-weight:600}
+.une-pharmacie .col-ph{display:none}
+.table-wrap{max-height:300px;overflow-y:auto}
+.table-wrap th{position:sticky;top:0}
+.expire{color:#c0372c;font-weight:600}
+.search-card{grid-column:1/-1}
+.badge[hidden]{display:none}
+.grid th,.grid td{padding:11px 9px}.grid td{white-space:normal}

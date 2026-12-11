@@ -94,8 +94,9 @@ class Pharmacie extends Model
         return $st->get_result()->fetch_assoc();
     }
 
-    // Accepte : crée la pharmacie + le compte pharmacien (mot de passe déjà haché dans la demande).
-    public function accepterDemande($d)
+    // Accepte : crée la pharmacie, puis lie le compte existant ($idUtilisateur) ou crée
+    // le compte pharmacien (mot de passe déjà haché dans la demande).
+    public function accepterDemande($d, $idUtilisateur = null)
     {
         $this->db->begin_transaction();
         try {
@@ -109,11 +110,16 @@ class Pharmacie extends Model
             $st->execute();
             $idPharmacie = $this->db->insert_id;
 
-            $role = 'pharmacien';
-            $st = $this->db->prepare(
-                'INSERT INTO utilisateur (nom, email, mot_de_passe, role, id_pharmacie) VALUES (?,?,?,?,?)'
-            );
-            $st->bind_param('ssssi', $d['nom_responsable'], $d['email'], $d['mot_de_passe'], $role, $idPharmacie);
+            if ($idUtilisateur !== null) {
+                $st = $this->db->prepare('UPDATE utilisateur SET id_pharmacie = ? WHERE id_utilisateur = ?');
+                $st->bind_param('ii', $idPharmacie, $idUtilisateur);
+            } else {
+                $role = 'pharmacien';
+                $st = $this->db->prepare(
+                    'INSERT INTO utilisateur (nom, email, mot_de_passe, role, id_pharmacie) VALUES (?,?,?,?,?)'
+                );
+                $st->bind_param('ssssi', $d['nom_responsable'], $d['email'], $d['mot_de_passe'], $role, $idPharmacie);
+            }
             $st->execute();
 
             $acceptee = 'acceptee';

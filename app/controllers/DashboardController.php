@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../core/Controller.php';
 require_once __DIR__ . '/../models/Dashboard.php';
+require_once __DIR__ . '/../models/Pharmacie.php';
 
 class DashboardController extends Controller
 {
@@ -59,6 +60,30 @@ class DashboardController extends Controller
 
         $modele = new Dashboard();
         $data = $modele->alertes($idPharmacie);
+
+        $this->json([
+            'ok' => true,
+            'data' => $data
+        ]);
+    }
+
+    // Pharmacie du pharmacien connecté (null pour l'admin)
+    public function pharmacie()
+    {
+        $idPharmacie = $this->obtenirIdPharmacie();
+
+        $this->json([
+            'ok' => true,
+            'data' => $idPharmacie === null ? null : (new Pharmacie())->trouver($idPharmacie)
+        ]);
+    }
+
+    public function expirations()
+    {
+        $idPharmacie = $this->obtenirIdPharmacie();
+
+        $modele = new Dashboard();
+        $data = $modele->expirations($idPharmacie);
 
         $this->json([
             'ok' => true,

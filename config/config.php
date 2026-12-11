@@ -4,6 +4,6 @@ return [
     'host'     => 'localhost',
     'user'     => 'root',
     'password' => '',
-    'database' => 'mouldwa',
+    'database' => 'mouldwavpro',
     'debug'    => true,
 ];

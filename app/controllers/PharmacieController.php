@@ -109,11 +109,21 @@ class PharmacieController extends Controller
             $this->erreur('Cette demande a déjà été traitée.', 409);
         }
         $utilisateurs = new Utilisateur();
-        if ($utilisateurs->trouverParEmail($d['email'])) {
-            $this->erreur('Un compte existe déjà avec cet email : refusez la demande ou changez l\'email.', 409);
+        $compte = $utilisateurs->trouverParEmail($d['email']);
+        if ($compte && ($compte['role'] !== 'pharmacien' || $compte['id_pharmacie'] !== null)) {
+            $this->erreur('Cet email appartient déjà à un compte partenaire ou administrateur : refusez la demande.', 409);
         }
-        $id = $modele->accepterDemande($d);
-        $this->json(['ok' => true, 'id_pharmacie' => $id, 'message' => 'Demande acceptée : pharmacie et compte créés.']);
+        // L'email n'est pas vérifié à l'inscription : on ne lie un compte existant que si la demande
+        // a été envoyée depuis ce compte (même mot de passe haché), sinon n'importe qui pourrait
+        // créer un compte avec l'email d'un demandeur et récupérer sa pharmacie.
+        if ($compte && !hash_equals($compte['mot_de_passe'], $d['mot_de_passe'])) {
+            $this->erreur("Un compte existe déjà avec cet email, mais la demande ne vient pas de ce compte. "
+                . "Vérifiez avec le pharmacien, puis liez-le depuis « Gestion des pharmaciens ».", 409);
+        }
+        $id = $modele->accepterDemande($d, $compte ? (int) $compte['id_utilisateur'] : null);
+        $this->json(['ok' => true, 'id_pharmacie' => $id, 'message' => $compte
+            ? 'Demande acceptée : pharmacie créée et liée au compte existant.'
+            : 'Demande acceptée : pharmacie et compte créés.']);
     }
 
     // POST : id_demande

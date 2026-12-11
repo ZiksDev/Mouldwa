@@ -17,7 +17,7 @@ class AuthController extends Controller
         }
 
         Auth::connecter($u);
-        $this->json(['ok' => true, 'role' => $u['role'], 'nom' => $u['nom']]);
+        $this->json(['ok' => true, 'role' => $u['role'], 'nom' => $u['nom'], 'id_pharmacie' => $u['id_pharmacie']]);
     }
 
     public function inscription()

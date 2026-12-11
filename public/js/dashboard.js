@@ -10,7 +10,7 @@ const ICONES_CARTES = {
     medicaments: ICONES.medicaments,
     quantites: ICONES.stock,
     alertes: '<path d="M12 3L2 20h20zM12 10v5M12 18h.01"/>',
-    rupture: '<path d="M21 8l-9-5-9 5 9 5zM3 8v8l9 5 9-5V8M12 13v8"/>'
+    expirations: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/>'
 };
 
 function afficherBandeau(message, erreur = false) {
@@ -70,7 +70,8 @@ function dessinerAnneau(stats) {
         conic-gradient(
             var(--green) 0% ${pctDisponibles}%,
             var(--blue) ${pctDisponibles}% ${pctDisponibles + pctFaible}%,
-            var(--orange) ${pctDisponibles + pctFaible}% 100%
+            var(--orange) ${pctDisponibles + pctFaible}% ${pctDisponibles + pctFaible + pctRupture}%,
+            #dde7ee 0%
         )
     `;
 
@@ -92,136 +93,97 @@ function dessinerAnneau(stats) {
     `;
 }
 
-/* Tableau des dernières mises à jour */
-function dessinerTableau(lignes) {
-    $("tbody").innerHTML = lignes.length
-        ? lignes.map(u => `
+/* Remplit un tableau de 4 colonnes : produit, pharmacie, quantité, dernière colonne */
+function remplirTableau(id, reponse, derniereColonne, messageVide) {
+    const lignes = reponse.ok ? reponse.data.data : [];
+    $(id).innerHTML = lignes.length
+        ? lignes.map(l => `
             <tr>
-                <td>${esc(nomProduit(u))}</td>
-                <td>${esc(u.pharmacie || "—")}</td>
-                <td class="qty ${Number(u.quantite) === 0 ? "zero" : ""}">
-                    ${Number(u.quantite) || 0}
-                </td>
-                <td>${esc(formaterDate(u.date_maj))}</td>
+                <td>${esc(nomProduit(l))}</td>
+                <td class="col-ph">${esc(l.pharmacie)}</td>
+                <td class="qty ${Number(l.quantite) === 0 ? "zero" : ""}">${Number(l.quantite)}</td>
+                <td>${derniereColonne(l)}</td>
             </tr>
         `).join("")
-        : '<tr><td colspan="4">Aucune mise à jour pour le moment.</td></tr>';
+        : `<tr><td colspan="4">${esc(reponse.ok ? messageVide : "Chargement impossible.")}</td></tr>`;
+}
+
+function afficherExpiration(l) {
+    const date = esc(l.date_expiration.split("-").reverse().join("/"));
+    return Number(l.jours) < 0 ? `<span class="expire">Expiré le ${date}</span>` : date;
+}
+
+/* Informations de la pharmacie du pharmacien */
+function afficherPharmacie(p) {
+    $("phNom").textContent = p.nom;
+    $("phAdresse").textContent = p.adresse + ", " + p.ville;
+    $("phTel").textContent = p.telephone || "Non renseigné";
+    $("phHoraires").textContent = p.horaires || "Non renseignés";
+    $("phGarde").textContent = Number(p.garde) === 1 ? "Oui" : "Non";
+    $("pharmacie").hidden = false;
+    if (p.statut !== "active") {
+        afficherBandeau("Votre pharmacie est désactivée : les patients ne la voient pas. Contactez l'administrateur.", true);
+    }
 }
 
 /* Chargement du Dashboard */
 (async function initialiserDashboard() {
     initialiserBarre();
 
-    $("today").textContent =
-        "Aujourd'hui : " + new Date().toLocaleDateString("fr-FR");
-
-    // Vérifier la session
     const moi = await appel("auth", "utilisateurConnecte");
-
     if (!moi.ok) {
-        afficherBandeau(
-            moi.data.erreur || "Impossible de vérifier votre session.",
-            true
-        );
+        $("sous").textContent = "";
+        afficherBandeau(moi.data.erreur || "Impossible de vérifier votre session.", true);
         return;
     }
-
     if (!moi.data.connecte) {
-        afficherBandeau(
-            "Vous devez être connecté pour accéder au tableau de bord.",
-            true
-        );
+        window.location.href = "login.html?suite=dashboard.html";
+        return;
+    }
+    const admin = moi.data.role === "admin";
+    if (!admin && !moi.data.id_pharmacie) {
+        window.location.href = "devenir-partenaire.html";
         return;
     }
 
     construireMenu(moi.data.role, "dashboard");
-
-    $("salut").textContent = "Bonjour, " + moi.data.nom + " !";
+    document.body.classList.toggle("une-pharmacie", !admin);   // masque la colonne "Pharmacie"
+    $("salut").textContent = "Bonjour, " + moi.data.nom;
     $("topNom").textContent = moi.data.nom;
+    $("sous").textContent = admin
+        ? "L'état du stock de toutes les pharmacies."
+        : "L'état du stock de votre pharmacie.";
 
-    // Charger les données du Dashboard en parallèle
-    const [rStats, rRepartition, rAlertes, rDernieres] =
-        await Promise.all([
-            appel("dashboard", "statistiques"),
-            appel("dashboard", "repartition"),
-            appel("dashboard", "alertes"),
-            appel("dashboard", "dernieresMisesAJour")
-        ]);
-
-    if (!rStats.ok) {
-        $("sous").textContent = "";
-        afficherBandeau(
-            rStats.data.erreur || "Impossible de charger les statistiques.",
-            true
-        );
-        return;
-    }
-
-    const stats = rStats.data.data || {};
-
-    // Informations de bienvenue selon le rôle
-    if (moi.data.role === "admin") {
-        $("sous").textContent =
-            "Voici un aperçu de l'état actuel de toutes les pharmacies.";
-    } else {
-        $("sous").textContent =
-            "Voici un aperçu de l'état actuel de votre stock.";
-    }
-
-    // Cartes statistiques
-    dessinerCartes([
-        {
-            cle: "medicaments",
-            libelle: "Médicaments référencés dans le stock",
-            valeur: stats.nb_medicaments
-        },
-        {
-            cle: "quantites",
-            libelle: "Quantité totale en stock",
-            valeur: stats.total_quantites
-        },
-        {
-            cle: "alertes",
-            libelle: "Stocks faibles",
-            valeur: stats.stock_faible
-        },
-        {
-            cle: "rupture",
-            libelle: "Médicaments en rupture",
-            valeur: stats.stock_epuise
-        }
+    const [rStats, rAlertes, rExpirations, rDernieres, rPharmacie] = await Promise.all([
+        appel("dashboard", "statistiques"),
+        appel("dashboard", "alertes"),
+        appel("dashboard", "expirations"),
+        appel("dashboard", "dernieresMisesAJour"),
+        appel("dashboard", "pharmacie")
     ]);
 
-    // Répartition de l'état du stock
+    if (!rStats.ok) {
+        afficherBandeau(rStats.data.erreur || "Impossible de charger les statistiques.", true);
+        return;
+    }
+    if (rPharmacie.ok && rPharmacie.data.data) afficherPharmacie(rPharmacie.data.data);
+
+    const stats = rStats.data.data;
+    const nbAlertes = rAlertes.ok ? rAlertes.data.data.length : 0;
+    dessinerCartes([
+        { cle: "medicaments", libelle: "Médicaments référencés", valeur: stats.nb_medicaments },
+        { cle: "quantites", libelle: "Unités en stock", valeur: stats.total_quantites },
+        { cle: "alertes", libelle: "Stocks en alerte", valeur: nbAlertes },
+        { cle: "expirations", libelle: "Expirés ou bientôt", valeur: rExpirations.ok ? rExpirations.data.data.length : 0 }
+    ]);
     dessinerAnneau(stats);
 
-    // Dernières mises à jour
-    if (rDernieres.ok) {
-        const lignes = rDernieres.data.data || [];
-        dessinerTableau(lignes);
+    remplirTableau("tbodyAlertes", rAlertes, l => Number(l.seuil_alerte), "Aucun médicament sous son seuil d'alerte.");
+    remplirTableau("tbodyExpirations", rExpirations, afficherExpiration, "Aucune expiration dans les 90 jours.");
+    remplirTableau("tbody", rDernieres, l => esc(formaterDate(l.date_maj)), "Aucune mise à jour pour le moment.");
 
-        if (lignes.length && lignes[0].date_maj) {
-            $("lastUpdate").textContent =
-                "Dernière mise à jour : " +
-                formaterDate(lignes[0].date_maj);
-        }
-    } else {
-        dessinerTableau([]);
-    }
-
-    // Alertes
-    if (rAlertes.ok) {
-        const alertes = rAlertes.data.data || [];
-        const n = alertes.length;
-
-        $("notifCount").textContent = n;
-        $("notifCount").hidden = n === 0;
-    }
-
-    // La répartition par catégorie est récupérée pour les futurs graphiques.
-    if (rRepartition.ok) {
-        console.log("Répartition par catégorie :", rRepartition.data.data);
-    }
+    $("notifCount").textContent = nbAlertes;
+    $("notifCount").hidden = nbAlertes === 0;
 })();
 
 /* Recherche rapide des médicaments en stock */
@@ -264,27 +226,5 @@ $("searchForm").addEventListener("submit", async (e) => {
     }).join("<br>");
 });
 
-/* Clic sur la cloche */
-$("cloche").addEventListener("click", async () => {
-    const r = await appel("dashboard", "alertes");
-
-    if (!r.ok) {
-        notifier(r.data.erreur || "Impossible de charger les alertes.", true);
-        return;
-    }
-
-    const alertes = r.data.data || [];
-
-    $("notifCount").textContent = alertes.length;
-    $("notifCount").hidden = alertes.length === 0;
-
-    if (alertes.length === 0) {
-        notifier("Aucune alerte de stock.");
-        return;
-    }
-
-    afficherBandeau(
-        `${alertes.length} alerte(s) : vérifiez les niveaux de stock.`,
-        false
-    );
-});
+/* La cloche mène aux médicaments à réapprovisionner */
+$("cloche").addEventListener("click", () => $("alertes").scrollIntoView({ behavior: "smooth" }));

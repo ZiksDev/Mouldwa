@@ -17,6 +17,7 @@ const MENUS = {
     ["dashboard", "dashboard.html", "Dashboard", "accueil"],
     ["medicaments", "medicaments.html", "Gestion des médicaments", "medicaments"],
     ["pharmacies", "pharmacies.html", "Gestion des pharmacies", "pharmacies"],
+    ["pharmaciens", "pharmaciens.html", "Gestion des pharmaciens", "utilisateurs"],
     ["stock", "stock.html", "Gestion de stock", "stock"],
     ["profil", "profil.html", "Mon profil", "profil"]
   ],

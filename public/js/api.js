@@ -14,8 +14,11 @@ const API_BASE = "api.php";
  *
  * Exemple POST :
  * appel("profil", "modifier", { nom: "...", email: "..." })
+ *
+ * Exemple GET avec paramètres :
+ * appel("stock", "liste", null, { q: "doli" })
  */
-async function appel(controleur, action, donnees = null) {
+async function appel(controleur, action, donnees = null, params = {}) {
     const options = {
         method: donnees === null ? "GET" : "POST",
         credentials: "same-origin",
@@ -31,7 +34,7 @@ async function appel(controleur, action, donnees = null) {
 
     try {
         const res = await fetch(
-            `${API_BASE}?page=${encodeURIComponent(controleur)}&action=${encodeURIComponent(action)}`,
+            `${API_BASE}?${new URLSearchParams({ page: controleur, action, ...params })}`,
             options
         );
 

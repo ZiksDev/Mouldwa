@@ -1,175 +1,92 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mouldwa - Gestion des stocks</title>
-    <!-- Liaison du fichier CSS -->
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="icon" type="image/png" href="images/logo.png">
-    <link rel="stylesheet" href="style/layout.css">
-    <link rel="stylesheet" href="stock.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mouldwa – Gestion du stock</title>
+  <link rel="icon" type="image/png" href="images/logo.png">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style/layout.css">
+  <link rel="stylesheet" href="style/pharmacies.css">
 </head>
 <body>
-    <div class="app">
-        <div id="mw-sidebar" data-page="stock"></div>
+<div class="app">
+  <div id="mw-sidebar" data-page="stock"></div>
 
-        <!-- PARTIE PRINCIPALE -->
-        <main class="main-content">
-            <!-- EN-TETE -->
-            <header class="topbar">
-                <p>Gestion <span class="separator">&gt;</span> <strong>Pharmacies</strong></p>
-                <button type="button" class="user-add open-stock-modal" data-mode="add" title="Ajouter un médicament">
-                    <!-- Chemin icône : ajouter utilisateur / médicament en haut à droite (ex: images/user-add.svg) -->
-                    <img src="images/user-add.svg" alt="Ajouter">
-                </button>
-            </header>
+  <main class="pm-main">
+    <header class="pm-top">
+      <div class="pm-crumb">Gestion / <b>Stock</b></div>
+      <div class="pm-user"><span id="mwNom">Mon compte</span><span class="pm-avatar" id="mwIni">M</span></div>
+    </header>
 
-            <section class="content">
-                <!-- CARTES DES STATISTIQUES -->
-                <div class="stats">
-                    <article class="stat-card">
-                        <div>
-                            <p>Total médicament</p>
-                            <h2 id="stat-total">0</h2>
-                        </div>
-                        <!-- Chemin icône : carte statistique total (ex: images/home.svg) -->
-                        <img src="images/home.svg" alt="" class="stat-icon">
-                    </article>
-
-                    <article class="stat-card">
-                        <div>
-                            <p>Disponible</p>
-                            <h2 id="stat-dispo">0</h2>
-                        </div>
-                        <!-- Chemin icône : carte statistique disponible (ex: images/home.svg) -->
-                        <img src="images/home.svg" alt="" class="stat-icon">
-                    </article>
-
-                    <article class="stat-card">
-                        <div>
-                            <p>Restant</p>
-                            <h2 id="stat-restant">0</h2>
-                        </div>
-                        <!-- Chemin icône : carte statistique restant (ex: images/home.svg) -->
-                        <img src="images/home.svg" alt="" class="stat-icon">
-                    </article>
-                </div>
-
-                <!-- TABLEAU DES MEDICAMENTS -->
-                <section class="stock-panel">
-                    <div class="panel-header">
-                        <h2>Liste des médicaments</h2>
-
-                        <div class="panel-actions">
-                            <!-- Champ visuel : la recherche dynamique demandera JavaScript -->
-                            <label class="search-box">
-                                <!-- Chemin icône : loupe de recherche (ex: images/search.svg) -->
-                                <img src="images/search.svg" alt="" class="small-icon">
-                                <input type="search" id="recherche" placeholder="Rechercher un médicament...">
-                            </label>
-
-                            <button type="button" class="filter-button" id="btn-filtre" title="Cliquer pour changer de filtre">
-                                <!-- Chemin icône : entonnoir filtres (ex: images/filter.svg) -->
-                                <img src="images/filter.svg" alt="" class="small-icon">
-                                <span id="filtre-label">Filtres</span>
-                                <span>⌄</span>
-                            </button>
-                        </div>
-                    </div>
-
-                    <div class="table-container">
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th>Nom</th>
-                                    <th>Pièce</th>
-                                    <th>Date d'expiration</th>
-                                    <th>Type</th>
-                                    <th>Action</th>
-                                </tr>
-                            </thead>
-                            <tbody id="tbody"></tbody>
-                        </table>
-                    </div>
-                </section>
-
-                <!-- BOUTON POUR OUVRIR L'INTERFACE D'AJOUT AU CENTRE DE LA PAGE -->
-                <button type="button" class="primary-button add-button open-stock-modal" data-mode="add">+ Ajouter un médicament</button>
-            </section>
-        </main>
-    </div>
-
-    <!-- INTERFACE CENTRALE (AJOUT / MODIFICATION / SUPPRESSION) -->
-    <div class="stock-modal-overlay" id="stockModal" aria-hidden="true">
-        <div class="form-card" role="dialog" aria-modal="true" aria-labelledby="stockModalTitle">
-            <!-- EN-TETE DU FORMULAIRE -->
-            <div class="form-top">
-                <h1 id="stockModalTitle">Ajouter un médicament</h1>
-                <button type="button" class="back-link close-stock-modal">Retour au stock</button>
-            </div>
-
-            <!-- FORMULAIRE D'AJOUT / MODIFICATION -->
-            <form action="#" method="post" id="stockForm">
-                <div class="form-grid">
-                    <div class="field">
-                        <label for="nom">Nom du médicament</label>
-                        <input type="text" id="nom" name="nom" placeholder="Nom du médicament" list="liste-medicaments" autocomplete="off">
-                        <datalist id="liste-medicaments"></datalist>
-                    </div>
-
-                    <div class="field">
-                        <label for="quantite" id="label-quantite">Quantité</label>
-                        <input type="number" id="quantite" name="quantite" placeholder="Unité" min="0">
-                    </div>
-
-                    <div class="field">
-                        <label for="date">Date d'expiration</label>
-                        <input type="date" id="date" name="date">
-                    </div>
-
-                    <div class="field button-field">
-                        <button type="submit" class="outline-button green-button" id="stockSubmitBtn">Ajouter</button>
-                    </div>
-                </div>
-            </form>
-
-            <p class="form-message" id="stockMessage" hidden></p>
-
-            <!-- SEPARATION ENTRE AJOUT ET SUPPRESSION -->
-            <div class="form-divider"></div>
-
-            <!-- FORMULAIRE DE SUPPRESSION (MAQUETTE VISUELLE) -->
-            <section class="delete-section">
-                <h2>Suppression d'un médicament</h2>
-
-                <form action="#" method="post" id="deleteStockForm">
-                    <div class="form-grid delete-grid">
-                        <div class="field">
-                            <label for="nom-suppression">Nom du médicament</label>
-                            <input type="text" id="nom-suppression" name="nom-suppression" placeholder="Nom du médicament">
-                        </div>
-
-                        <div class="field">
-                            <label for="quantite-suppression">Quantité</label>
-                            <input type="number" id="quantite-suppression" name="quantite-suppression" placeholder="Unité" min="0">
-                        </div>
-
-                        <div class="field">
-                            <label for="date-suppression">Date</label>
-                            <input type="date" id="date-suppression" name="date-suppression">
-                        </div>
-
-                        <div class="field button-field">
-                            <button type="submit" class="outline-button red-button">Supprimer</button>
-                        </div>
-                    </div>
-                </form>
-            </section>
+    <section class="pm-content">
+      <div class="pm-head">
+        <div>
+          <h1>Gestion du stock</h1>
+          <p>Suivez les quantités, les seuils d'alerte et les dates d'expiration.</p>
         </div>
-    </div>
+        <button class="pm-btn" id="btnAjouter" type="button" disabled>+ Ajouter au stock</button>
+      </div>
 
-    <script src="js/layout.js"></script>
-    <script src="js/stock.js"></script>
+      <!-- Admin seulement : pharmacie dont on gère le stock -->
+      <label class="pm-choix" id="choixPharmacie" hidden>Pharmacie
+        <select id="fPharmacie"></select>
+      </label>
+
+      <div class="pm-stats">
+        <div class="pm-stat"><span id="sDispo">0</span><small>Disponibles</small></div>
+        <div class="pm-stat"><span id="sFaible">0</span><small>Stock faible</small></div>
+        <div class="pm-stat"><span id="sRupture">0</span><small>En rupture</small></div>
+        <div class="pm-stat"><span id="sExpire">0</span><small>Expirés</small></div>
+      </div>
+
+      <div class="pm-card">
+        <div class="pm-filters">
+          <input type="search" id="recherche" aria-label="Rechercher un médicament" placeholder="Rechercher un médicament…">
+          <select id="fStatut" aria-label="Filtrer par statut">
+            <option value="">Tous les statuts</option>
+            <option>Disponible</option>
+            <option>Stock faible</option>
+            <option>Rupture</option>
+            <option>Expiré</option>
+          </select>
+        </div>
+        <div class="pm-table-wrap">
+          <table>
+            <thead><tr><th>Médicament</th><th>Quantité</th><th>Seuil d'alerte</th><th>Expiration</th><th>Statut</th><th>Actions</th></tr></thead>
+            <tbody id="tbody"><tr><td colspan="6" class="pm-empty">Chargement…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Fenêtre ajouter / retirer / modifier (les champs affichés dépendent de l'action) -->
+<div class="pm-overlay" id="overlay" hidden>
+  <div class="pm-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitre">
+    <h2 id="modalTitre"></h2>
+    <form id="formulaire" novalidate>
+      <div class="pm-grid">
+        <label class="full" data-champ="medicament">Médicament *<select name="id_medicament"></select></label>
+        <label class="full" data-champ="quantite"><span id="labelQuantite"></span><input type="number" name="quantite" min="0" step="1"></label>
+        <label data-champ="seuil">Seuil d'alerte<input type="number" name="seuil_alerte" min="0" step="1"></label>
+        <label data-champ="date">Date d'expiration<input type="date" name="date_expiration"></label>
+      </div>
+      <p class="pm-aide" id="aide" hidden></p>
+      <p class="pm-error" id="formErreur" role="alert" hidden></p>
+      <div class="pm-actions">
+        <button type="button" class="pm-btn light" id="btnAnnuler">Annuler</button>
+        <button type="submit" class="pm-btn" id="btnValider"></button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="js/api.js"></script>
+<script src="js/layout.js"></script>
+<script src="js/stock.js"></script>
 </body>
 </html>

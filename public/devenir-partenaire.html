@@ -5,93 +5,88 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Devenir partenaire - MOULDWA</title>
     <link rel="icon" type="image/png" href="images/logo.png">
-    <link rel="stylesheet" href="style/fiche.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+    <link rel="stylesheet" href="style/partenaire.css">
 </head>
 <body>
+    <header class="barre">
+        <a class="marque" href="../index.php"><img src="images/logo.png" alt="">MOULDWA</a>
+        <nav aria-label="Navigation principale">
+            <a href="../index.php">Accueil</a>
+            <a href="login.html?suite=dashboard.html">Espace pharmacien</a>
+            <a href="devenir-partenaire.html" aria-current="page">Devenir partenaire</a>
+        </nav>
+        <a class="connexion" id="lienCompte" href="login.html?suite=devenir-partenaire.html">Connexion</a>
+    </header>
 
-    <nav>
-        <div class="logo">
-            <img src="images/logo.png" alt="Logo MOULDWA">
-            <h2>MOULDWA</h2>
-        </div>
-        <a href="../index.php">Accueil</a>
-        <a href="login.html?suite=dashboard.html">Espace pharmacien</a>
-        <a href="devenir-partenaire.html">Devenir un partenaire</a>
-        <a href="login.html" class="btn">Connexion</a>
-    </nav>
+    <main class="page">
+        <section class="intro">
+            <h1>Inscrivez votre pharmacie sur MOULDWA</h1>
+            <p>Les patients cherchent un médicament et voient quelles pharmacies l'ont en stock.</p>
+            <ol class="etapes">
+                <li><b>Vous envoyez votre demande</b><span>Les coordonnées de la pharmacie et de son titulaire.</span></li>
+                <li><b>L'administrateur la vérifie</b><span>Votre pharmacie est créée dès qu'elle est acceptée.</span></li>
+                <li><b>Vous gérez votre stock</b><span>Connectez-vous à l'espace pharmacien avec votre email et votre mot de passe.</span></li>
+            </ol>
+        </section>
 
-    <div class="formulaire">
-        <h1>Devenir partenaire</h1>
-        <p class="gris">Inscrivez votre pharmacie dans le réseau MOULDWA</p>
+        <!-- Affiché à la place du formulaire : demande envoyée, en attente, ou déjà partenaire -->
+        <section class="carte etat" id="etat" hidden>
+            <h2 id="etatTitre"></h2>
+            <p id="etatTexte"></p>
+            <a class="bouton" id="etatLien" href="../index.php">Retour à l'accueil</a>
+        </section>
 
-        <p id="message" class="message"></p>
+        <form class="carte" id="formulaire" novalidate hidden>
+            <p class="info" id="info" hidden></p>
 
-        <form id="formulaire" class="carte">
-            <label>Nom de la pharmacie *</label>
-            <input type="text" name="nom_pharmacie" placeholder="Ex: Pharmacie Al Massira">
+            <fieldset>
+                <legend>La pharmacie</legend>
+                <label class="large">Nom de la pharmacie
+                    <input type="text" name="nom_pharmacie" maxlength="100" required placeholder="Pharmacie Al Massira"></label>
+                <label>Ville
+                    <input type="text" name="ville" maxlength="60" required list="villes" placeholder="Casablanca"></label>
+                <label>Quartier (facultatif)
+                    <input type="text" name="quartier" maxlength="60" placeholder="Maarif"></label>
+                <label class="large">Adresse
+                    <input type="text" name="adresse" maxlength="190" required placeholder="42 Boulevard Bir Anzarane"></label>
+                <datalist id="villes">
+                    <option>Agadir</option><option>Casablanca</option><option>Fès</option><option>Kénitra</option>
+                    <option>Marrakech</option><option>Meknès</option><option>Oujda</option><option>Rabat</option>
+                    <option>Salé</option><option>Tanger</option><option>Témara</option><option>Tétouan</option>
+                </datalist>
+            </fieldset>
 
-            <div class="deux">
-                <div>
-                    <label>Pharmacien titulaire *</label>
-                    <input type="text" name="nom_responsable" placeholder="Ex: Dr. Amine El Idrissi">
-                </div>
-                <div>
-                    <label>Téléphone *</label>
-                    <input type="text" name="telephone" placeholder="Ex: 05 22 45 67 89">
-                </div>
-            </div>
+            <fieldset>
+                <legend>Le pharmacien titulaire</legend>
+                <label>Nom complet
+                    <input type="text" name="nom_responsable" maxlength="100" required autocomplete="name"></label>
+                <label>Téléphone
+                    <input type="tel" name="telephone" maxlength="20" required autocomplete="tel" placeholder="05 22 45 67 89"
+                           pattern="\+?[0-9 .\-]{9,}" data-aide="Saisissez un numéro valide, par exemple 05 22 45 67 89."></label>
+            </fieldset>
 
-            <div class="deux">
-                <div>
-                    <label>Ville *</label>
-                    <select name="ville">
-                        <option>Casablanca</option>
-                        <option>Rabat</option>
-                        <option>Marrakech</option>
-                    </select>
-                </div>
-                <div>
-                    <label>Quartier / Secteur</label>
-                    <input type="text" name="quartier" placeholder="Ex: Maarif">
-                </div>
-            </div>
+            <!-- Inutile pour un pharmacien déjà connecté : il garde son compte -->
+            <fieldset id="blocCompte">
+                <legend>Votre futur compte</legend>
+                <label class="large">Email
+                    <input type="email" name="email" maxlength="150" required autocomplete="email" placeholder="contact@pharmacie.ma"
+                           data-aide="L'adresse email n'est pas valide."></label>
+                <label>Mot de passe
+                    <input type="password" name="mot_de_passe" minlength="6" required autocomplete="new-password"
+                           data-aide="Le mot de passe doit contenir au moins 6 caractères."></label>
+                <label>Confirmer le mot de passe
+                    <input type="password" name="confirmation" required autocomplete="new-password"></label>
+            </fieldset>
 
-            <label>Email *</label>
-            <input type="email" name="email" placeholder="contact@pharmacie.ma">
-
-            <label>Adresse complète *</label>
-            <input type="text" name="adresse" placeholder="Ex: 42 Boulevard Bir Anzarane, Quartier Maarif">
-
-            <div class="deux">
-                <div>
-                    <label>Mot de passe *</label>
-                    <input type="password" name="mot_de_passe" placeholder="6 caractères minimum">
-                </div>
-                <div>
-                    <label>Confirmer le mot de passe *</label>
-                    <input type="password" name="confirmation">
-                </div>
-            </div>
-
-            <p>Services disponibles</p>
-            <p>
-                <input type="checkbox"> Garde 24/7
-                <input type="checkbox"> Livraison à domicile
-                <input type="checkbox"> Orthopédie
-                <input type="checkbox"> Tests rapides
-            </p>
-
-            <div class="boutons">
-                <a href="../index.php" class="retour">Annuler</a>
-                <button type="submit" class="btn">Envoyer la demande</button>
-            </div>
+            <p class="erreur" id="message" role="alert" hidden></p>
+            <button type="submit" class="bouton" id="envoyer">Envoyer la demande</button>
         </form>
-    </div>
+    </main>
 
-    <footer>
-        © 2026 Mouldwa. Les informations disponibles ne remplacent pas l'avis d'un professionnel de santé.
-    </footer>
+    <footer>© 2026 Mouldwa. Les informations disponibles ne remplacent pas l'avis d'un professionnel de santé.</footer>
 
+    <script src="js/api.js"></script>
     <script src="js/devenir-partenaire.js"></script>
 </body>
 </html>

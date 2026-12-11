@@ -34,7 +34,7 @@ $villes = $stmtVilles->fetchAll(PDO::FETCH_COLUMN);
             <a href="index.php" class="nav" style="text-decoration: none;">
               <div class="div">Accueil</div>
             </a>
-            <a href="public/signup.html" id="lien-espace" class="accueil-wrapper" style="text-decoration: none;">
+            <a href="public/login.html?suite=dashboard.html" id="lien-espace" class="accueil-wrapper" style="text-decoration: none;">
               <div class="div">Espace pharmacien</div>
             </a>
             <a href="public/devenir-partenaire.html" id="lien-devenir" class="accueil-wrapper" style="text-decoration: none;">

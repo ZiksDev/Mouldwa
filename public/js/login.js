@@ -19,7 +19,9 @@ formulaire.addEventListener("submit", async (e) => {
             // ?suite=page.html : retour là où la personne voulait aller (seulement une page du dossier public)
             const suite = new URLSearchParams(window.location.search).get("suite");
             const ok = suite && /^[a-zA-Z0-9_-]+\.html$/.test(suite);
-            window.location.href = ok ? suite : "../index.php";
+            // Sinon : l'espace de gestion, ou la demande de partenariat si le compte n'a pas de pharmacie
+            const accueil = data.role === "admin" || data.id_pharmacie ? "dashboard.html" : "devenir-partenaire.html";
+            window.location.href = ok ? suite : accueil;
         } else {
             afficher(data.erreur);
         }

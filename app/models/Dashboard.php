@@ -116,6 +116,44 @@ class Dashboard extends Model
     }
 
     /**
+     * Médicaments en stock déjà expirés ou qui expirent dans les 90 jours.
+     */
+    public function expirations($idPharmacie = null)
+    {
+        $sql = "
+            SELECT
+                m.nom AS medicament,
+                m.dosage,
+                s.quantite,
+                s.date_expiration,
+                DATEDIFF(s.date_expiration, CURDATE()) AS jours,
+                p.nom AS pharmacie
+            FROM stock s
+            INNER JOIN medicament m
+                ON m.id_medicament = s.id_medicament
+            INNER JOIN pharmacie p
+                ON p.id_pharmacie = s.id_pharmacie
+            WHERE s.quantite > 0
+              AND s.date_expiration <= CURDATE() + INTERVAL 90 DAY
+        ";
+
+        if ($idPharmacie !== null) {
+            $sql .= " AND s.id_pharmacie = ?";
+        }
+
+        $sql .= " ORDER BY s.date_expiration ASC";
+
+        $st = $this->db->prepare($sql);
+
+        if ($idPharmacie !== null) {
+            $st->bind_param('i', $idPharmacie);
+        }
+
+        $st->execute();
+        return $st->get_result()->fetch_all(MYSQLI_ASSOC);
+    }
+
+    /**
      * Les cinq dernières mises à jour du stock.
      */
     public function dernieresMisesAJour($idPharmacie = null)
