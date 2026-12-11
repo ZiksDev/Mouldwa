@@ -21,6 +21,15 @@ async function api(action, { params = {}, body = null } = {}) {
   }
 }
 
+/* Pages réservées à l'admin (le serveur refuse aussi toute modification par un autre compte) */
+fetch("api.php?page=auth&action=utilisateurConnecte")
+  .then(r => r.json())
+  .then(u => {
+    if (u.connecte === false) location.href = "login.html?suite=medicaments.html";
+    else if (u.connecte && u.role !== "admin") location.href = "dashboard.html";
+  })
+  .catch(() => {});
+
 /* ===== PAGE LISTE ===== */
 if ($("tbody")) {
   let delId = null, timer;
