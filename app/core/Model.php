@@ -9,7 +9,7 @@ class Model
     {
         if (self::$connexion === null) {
             $c = require __DIR__ . '/../../config/config.php';
-            self::$connexion = new mysqli($c['host'], $c['user'], $c['password'], $c['database']);
+            self::$connexion = new mysqli($c['host'], $c['user'], $c['password'], $c['database'], $c['port']);
             self::$connexion->set_charset('utf8mb4');
         }
         $this->db = self::$connexion;

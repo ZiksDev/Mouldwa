@@ -1,0 +1,2 @@
+# Dossiers privés : jamais accessibles depuis le navigateur
+RedirectMatch 404 "/(app|config|database|\.git)(/|$)"
