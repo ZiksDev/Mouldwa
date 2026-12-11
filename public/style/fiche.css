@@ -233,3 +233,5 @@ footer {
     padding: 30px;
     margin-top: auto;
 }
+.logo img{width:46px;height:46px;border-radius:10px;display:block}
+.logo h2{margin:0;color:#fff}

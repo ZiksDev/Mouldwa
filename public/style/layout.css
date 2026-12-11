@@ -1,0 +1,22 @@
+/* ===== Shell commun (sidebar) : medicaments, formulaire médicament, stock ===== */
+:root{--mw-sidebar:#0f3b49;--mw-green:#1e9e5a;--mw-bg:#eaf1f6;--mw-text:#14303a}
+.mw-sidebar{width:240px;flex:none;background:var(--mw-sidebar);color:#fff;display:flex;flex-direction:column;padding:26px 0 24px;transition:margin .3s;position:sticky;top:0;height:100vh;font-family:'Poppins',system-ui,sans-serif}
+.mw-collapsed .mw-sidebar{margin-left:-240px}
+.mw-brand{display:flex;align-items:center;gap:12px;margin:0 14px 22px;padding:14px 16px;background:#0f2a43;border-radius:10px;text-decoration:none}
+.mw-brand img{width:34px;height:34px;flex:none;border-radius:9px;display:block}
+.mw-brand-text{display:flex;flex-direction:column;line-height:1.1}
+.mw-brand-name{font-size:20px;font-weight:700;letter-spacing:.02em;color:#fff}
+.mw-brand-tag{margin-top:3px;font-size:8px;font-weight:500;letter-spacing:.16em;color:#8fa6b8;text-transform:uppercase}
+.mw-menu{display:flex;flex-direction:column;gap:6px;padding:22px 0 0}
+.mw-menu a,.mw-logout{display:flex;align-items:center;gap:14px;padding:13px 24px;color:#e6f1f4;text-decoration:none;font-size:14px;transition:background .2s;background:none;border:0;width:100%;font-family:inherit;cursor:pointer;text-align:left}
+.mw-menu a svg,.mw-logout svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.mw-menu a:hover,.mw-logout:hover{background:rgba(255,255,255,.08);color:#fff;transform:none}
+.mw-menu a.active{background:var(--mw-green);font-weight:600;border-radius:0 14px 14px 0;margin-right:14px;box-shadow:none;color:#fff}
+.mw-logout{margin-top:auto;border-top:1px solid rgba(255,255,255,.1);padding-top:22px}
+.mw-toggle{position:fixed;top:14px;left:14px;z-index:50;width:40px;height:40px;border:0;border-radius:10px;background:var(--mw-sidebar);color:#fff;display:none;align-items:center;justify-content:center;cursor:pointer}
+.mw-toggle svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+@media(max-width:900px){
+  .mw-sidebar{position:fixed;z-index:40;left:0;top:0}
+  .mw-collapsed .mw-sidebar{margin-left:-240px}
+  .mw-toggle{display:flex}
+}

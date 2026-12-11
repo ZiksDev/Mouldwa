@@ -11,9 +11,9 @@
 
 /* Police et couleur générale */
 body {
-    font-family: Arial, Helvetica, sans-serif;
+    font-family: 'Poppins', Arial, Helvetica, sans-serif;
     color: #17202a;
-    background-color: #f7faf9;
+    background-color: #eaf1f6;
 }
 
 /* 
@@ -23,68 +23,6 @@ body {
 .app {
     display: flex;
     min-height: 100vh;
-}
-
-/* Menu bleu foncé à gauche */
-.sidebar {
-    width: 235px;
-    background-color: #092d3d;
-    color: white;
-    padding: 28px 18px;
-    flex-shrink: 0;
-}
-
-/* Logo et nom de l'application */
-.brand {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 55px;
-}
-
-.logo {
-    width: 42px;
-    height: 42px;
-}
-
-.brand h2 {
-    font-size: 17px;
-    letter-spacing: 1px;
-}
-
-.brand p {
-    font-size: 8px;
-    color: #b8cbd2;
-    margin-top: 3px;
-}
-
-/* Liens du menu */
-.menu {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-}
-
-.menu-link {
-    display: flex;
-    align-items: center;
-    gap: 13px;
-    padding: 15px 13px;
-    color: #b8cbd2;
-    text-decoration: none;
-    border-radius: 8px;
-    font-size: 14px;
-}
-
-.menu-link:hover,
-.menu-link.active {
-    background-color: #079c78;
-    color: white;
-}
-
-.menu-icon {
-    width: 19px;
-    height: 19px;
 }
 
 /* Zone blanche à droite */
@@ -285,7 +223,7 @@ td:last-child {
 }
 
 .status.available {
-    background-color: #079c78;
+    background-color: #1e9e5a;
 }
 
 .status.expired {
@@ -342,7 +280,7 @@ td:last-child {
 
 .primary-button {
     display: inline-block;
-    background-color: #079c78;
+    background-color: #1e9e5a;
     color: white;
     border: none;
     cursor: pointer;
@@ -447,12 +385,12 @@ td:last-child {
     border-radius: 7px;
     background-color: white;
     outline: none;
-    font-family: Arial, Helvetica, sans-serif;
+    font-family: 'Poppins', Arial, Helvetica, sans-serif;
     font-size: 12px;
 }
 
 .field input:focus {
-    border-color: #079c78;
+    border-color: #1e9e5a;
 }
 
 /* Centrer le bouton dans sa colonne */
@@ -499,10 +437,6 @@ td:last-child {
     */
 
 @media (max-width: 800px) {
-    .sidebar {
-        width: 185px;
-    }
-
     .content {
         padding: 22px 16px;
     }
@@ -527,28 +461,6 @@ td:last-child {
 }
 
 @media (max-width: 600px) {
-    .app {
-        flex-direction: column;
-    }
-
-    .sidebar {
-        width: 100%;
-        padding: 15px;
-    }
-
-    .brand {
-        margin-bottom: 15px;
-    }
-
-    .menu {
-        flex-direction: row;
-    }
-
-    .menu-link {
-        padding: 10px;
-        font-size: 12px;
-    }
-
     .topbar {
         padding: 0 16px;
     }

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mouldwa – Gestion des pharmacies</title>
+  <link rel="icon" type="image/png" href="images/logo.png">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style/layout.css">
+  <link rel="stylesheet" href="style/pharmacies.css">
+</head>
+<body>
+<div class="app">
+  <div id="mw-sidebar" data-page="pharmacies"></div>
+
+  <main class="pm-main">
+    <header class="pm-top">
+      <div class="pm-crumb">Administration / <b>Gestion des pharmacies</b></div>
+      <div class="pm-user"><span id="mwNom">Mon compte</span><span class="pm-avatar" id="mwIni">M</span></div>
+    </header>
+
+    <section class="pm-content">
+      <div class="pm-head">
+        <div>
+          <h1>Gestion des pharmacies</h1>
+          <p>Ajoutez, modifiez et activez les pharmacies du réseau, et traitez les demandes partenaires.</p>
+        </div>
+        <button class="pm-btn" id="btnAjouter" type="button">+ Ajouter une pharmacie</button>
+      </div>
+
+      <div class="pm-stats">
+        <div class="pm-stat"><span id="sTotal">0</span><small>Pharmacies</small></div>
+        <div class="pm-stat"><span id="sActives">0</span><small>Actives</small></div>
+        <div class="pm-stat"><span id="sGarde">0</span><small>De garde</small></div>
+        <div class="pm-stat"><span id="sDemandes">0</span><small>Demandes en attente</small></div>
+      </div>
+
+      <div class="pm-tabs" role="tablist">
+        <button type="button" class="pm-tab active" data-onglet="pharmacies">Pharmacies</button>
+        <button type="button" class="pm-tab" data-onglet="demandes">Demandes partenaires <span class="pm-count" id="tabCount" hidden>0</span></button>
+      </div>
+
+      <!-- Onglet pharmacies -->
+      <div class="pm-card" id="ongletPharmacies">
+        <div class="pm-filters">
+          <input type="search" id="recherche" placeholder="Rechercher (nom, ville, adresse)…">
+          <select id="fStatut">
+            <option value="">Tous les statuts</option>
+            <option value="active">Actives</option>
+            <option value="inactive">Inactives</option>
+          </select>
+        </div>
+        <div class="pm-table-wrap">
+          <table>
+            <thead><tr><th>Pharmacie</th><th>Ville</th><th>Téléphone</th><th>Pharmacien</th><th>Produits</th><th>Statut</th><th>Actions</th></tr></thead>
+            <tbody id="tbodyPharmacies"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Onglet demandes -->
+      <div class="pm-card" id="ongletDemandes" hidden>
+        <div class="pm-table-wrap">
+          <table>
+            <thead><tr><th>Pharmacie</th><th>Ville</th><th>Responsable</th><th>Email</th><th>Téléphone</th><th>Date</th><th>Actions</th></tr></thead>
+            <tbody id="tbodyDemandes"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Fenêtre ajouter / modifier -->
+<div class="pm-overlay" id="overlay" hidden>
+  <div class="pm-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitre">
+    <h2 id="modalTitre">Ajouter une pharmacie</h2>
+    <form id="formPharmacie" novalidate>
+      <input type="hidden" name="id_pharmacie" id="idPharmacie">
+      <div class="pm-grid">
+        <label>Nom *<input type="text" name="nom" id="fNom" maxlength="100"></label>
+        <label>Ville *<input type="text" name="ville" id="fVille" maxlength="60"></label>
+        <label class="full">Adresse *<input type="text" name="adresse" id="fAdresse" maxlength="255"></label>
+        <label>Téléphone<input type="tel" name="telephone" id="fTel" maxlength="20"></label>
+        <label>Horaires<input type="text" name="horaires" id="fHoraires" maxlength="100" placeholder="Ex : 09:00 - 21:00"></label>
+        <label>Statut
+          <select name="statut" id="fStatutForm"><option value="active">Active</option><option value="inactive">Inactive</option></select>
+        </label>
+        <label class="check"><input type="checkbox" name="garde" id="fGarde" value="1"> Pharmacie de garde</label>
+      </div>
+      <p class="pm-error" id="formErreur" hidden></p>
+      <div class="pm-actions">
+        <button type="button" class="pm-btn light" id="btnAnnuler">Annuler</button>
+        <button type="submit" class="pm-btn">Enregistrer</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="js/api.js"></script>
+<script src="js/layout.js"></script>
+<script src="js/pharmacies.js"></script>
+</body>
+</html>

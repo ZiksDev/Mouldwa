@@ -143,3 +143,5 @@ tbody tr.hit{background:#fff6dc}
 .banner{background:#fff4d6;color:#6b4a00;border-radius:14px;padding:14px 18px;font-size:14px;font-weight:500}
 .banner[hidden]{display:none}
 .banner.error{background:#fde8e6;color:#8c2118}
+.brand-icon{background:none!important}
+.brand-icon img{width:34px;height:34px;border-radius:9px;display:block}

@@ -2,84 +2,13 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="refresh" content="0; url=stock.html">
     <title>Modifier le stock - Mouldwa</title>
-    <!-- le lien de style que stock.html -->
-    <link rel="stylesheet" href="stock.css">
+    <link rel="icon" type="image/png" href="images/logo.png">
 </head>
-<body class="form-page">
-    <!-- Carte d'interface réutilisable (utilisée en modale dans stock.html ou en aperçu direct) -->
-    <main class="form-card">
-        <!-- en tete de formulaire -->
-        <div class="form-top">
-            <h1>Modifier le stock</h1>
-            <a href="stock.html" class="back-link">Retour au stock</a>
-        </div>
-
-        <!-- formulaire de modification -->
-        <form action="#" method="post">
-            <div class="form-grid">
-                <div class="field">
-                    <label for="nom">Nom du médicament</label>
-                    <input type="text" id="nom" name="nom" placeholder="Nom du médicament">
-                </div>
-
-                <div class="field">
-                    <label for="quantite">Quantité</label>
-                    <input type="number" id="quantite" name="quantite" placeholder="Unité" min="0">
-                </div>
-
-                <div class="field">
-                    <label for="fournisseur">Fournisseur</label>
-                    <input type="text" id="fournisseur" name="fournisseur" placeholder="Nom du fournisseur">
-                </div>
-
-                <div class="field">
-                    <label for="telephone">Téléphone</label>
-                    <input type="tel" id="telephone" name="telephone" placeholder="+212 ...">
-                </div>
-
-                <div class="field">
-                    <label for="date">Date d'expiration</label>
-                    <input type="date" id="date" name="date">
-                </div>
-
-                <div class="field button-field">
-                    <button type="submit" class="outline-button green-button">Enregistrer</button>
-                </div>
-            </div>
-        </form>
-
-        <!-- la bare de separation de entre ajoute et supprimeer -->
-        <div class="form-divider"></div>
-
-        <!-- furmulaire de supprimmer -->
-        <section class="delete-section">
-            <h2>Suppression d'un médicament</h2>
-
-            <form action="#" method="post">
-                <div class="form-grid delete-grid">
-                    <div class="field">
-                        <label for="nom-suppression">Nom du médicament</label>
-                        <input type="text" id="nom-suppression" name="nom-suppression" placeholder="Nom du médicament">
-                    </div>
-
-                    <div class="field">
-                        <label for="quantite-suppression">Quantité</label>
-                        <input type="number" id="quantite-suppression" name="quantite-suppression" placeholder="Unité" min="0">
-                    </div>
-
-                    <div class="field">
-                        <label for="date-suppression">Date</label>
-                        <input type="date" id="date-suppression" name="date-suppression">
-                    </div>
-
-                    <div class="field button-field">
-                        <button type="submit" class="outline-button red-button">Supprimer</button>
-                    </div>
-                </div>
-            </form>
-        </section>
-    </main>
+<body>
+    <!-- La modification du stock se fait dans la fenêtre de stock.html : on y redirige. -->
+    <p>Redirection vers <a href="stock.html">la gestion du stock</a>…</p>
+    <script>window.location.replace("stock.html");</script>
 </body>
 </html>

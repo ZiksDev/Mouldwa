@@ -1,10 +1,10 @@
-DROP DATABASE IF EXISTS mouldwa;
+DROP DATABASE IF EXISTS mouldwavpro;
 
-CREATE DATABASE mouldwa
+CREATE DATABASE mouldwavpro
     CHARACTER SET utf8mb4
     COLLATE utf8mb4_unicode_ci;
 
-USE mouldwa;
+USE mouldwavpro;
 
 CREATE TABLE pharmacie (
     id_pharmacie INT AUTO_INCREMENT PRIMARY KEY,

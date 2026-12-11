@@ -11,6 +11,7 @@ $villes = $stmtVilles->fetchAll(PDO::FETCH_COLUMN);
 <head>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta charset="utf-8" />
+  <link rel="icon" type="image/png" href="public/images/logo.png">
   <title>MOULDWA - Accueil</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -24,13 +25,7 @@ $villes = $stmtVilles->fetchAll(PDO::FETCH_COLUMN);
       <!-- Navigation -->
       <div class="navigation">
         <a href="index.php" class="marque" style="text-decoration: none;">
-          <div class="background">
-            <div class="SVG">
-              <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M12 4v16M4 12h16" />
-              </svg>
-            </div>
-          </div>
+          <img src="public/images/logo.png" alt="Logo MOULDWA" style="width:34px;height:34px;border-radius:9px;display:block">
           <div class="text-wrapper">MOULDWA</div>
         </a>
 
@@ -39,12 +34,12 @@ $villes = $stmtVilles->fetchAll(PDO::FETCH_COLUMN);
             <a href="index.php" class="nav" style="text-decoration: none;">
               <div class="div">Accueil</div>
             </a>
-            <a href="public/signup.html" class="accueil-wrapper" style="text-decoration: none;">
+            <a href="public/signup.html" id="lien-espace" class="accueil-wrapper" style="text-decoration: none;">
               <div class="div">Espace pharmacien</div>
-            <a href="public/devenir-partenaire.html" class="accueil-wrapper" style="text-decoration: none;">
+            </a>
+            <a href="public/devenir-partenaire.html" id="lien-devenir" class="accueil-wrapper" style="text-decoration: none;">
               <div class="div">Devenir partenaire</div>
-                </a>
-            <
+            </a>
           </div>
         </div>
 

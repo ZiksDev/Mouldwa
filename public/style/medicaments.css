@@ -1,36 +1,10 @@
 /* ========== 1. CHARTE ========== */
-:root{--color1:#283F45;--color2:#05996C;--color3:#7DCB68;--color4:#C5861D;--color5:#FAD89E;--color6:#F5F9F6;
+:root{--color1:#283F45;--color2:#1e9e5a;--color3:#7DCB68;--color4:#C5861D;--color5:#FAD89E;--color6:#F5F9F6;
 --white:#fff;--border:#E3EBE7;--text:#283F45;--muted:#849397;--danger:#A93D3D;--shadow:0 4px 15px rgba(40,63,69,.06);}
-*{font-family:'Segoe UI',Arial,sans-serif}
-body{background:var(--color6);color:var(--text)}
+*{font-family:'Poppins','Segoe UI',Arial,sans-serif}
+body{background:#eaf1f6;color:#14303a}
 /* ========== 2. LAYOUT + SIDEBAR ========== */
 .app{display:flex;min-height:100vh}
-.sidebar {
-    width: 235px;
-    background-color: #092d3d;
-    color: white;
-    padding: 28px 18px;
-    flex-shrink: 0;
-}
-
-.brand {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 55px;
-}
-
-.logo {
-    width: 42px;
-    height: 42px;
-}
-.brand-name{font-size:17px;font-weight:800;letter-spacing:1px;color:#fff;line-height:1.1}
-.brand-sub{font-size:9px;letter-spacing:.8px;text-transform:uppercase;color:#7FD0E0;margin-top:3px}
-.menu a{display:flex;align-items:center;gap:12px;text-decoration:none;color:#C3D3DA;padding:12px 14px;border-radius:10px;margin-bottom:8px;font-size:15px;transition:.25s}
-.menu a i{font-size:18px}
-.menu a:hover{background:rgba(255,255,255,.08);color:#fff}
-.menu a.active{background:#059F76;color:#fff;font-weight:500}
-.menu-bottom{margin-top:auto}
 .main{flex:1;min-width:0}
 .header{background:#fff;height:80px;padding:0 40px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border)}
 .breadcrumb-txt{color:var(--muted)}.breadcrumb-txt b{color:var(--color1)}
@@ -90,5 +64,5 @@ body{background:var(--color6);color:var(--text)}
 .toast-m{position:fixed;right:25px;bottom:25px;background:var(--color1);color:#fff;padding:15px 22px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.2);transform:translateY(120px);opacity:0;transition:.4s;z-index:2000;border-left:5px solid var(--color3)}
 .toast-m.show{transform:none;opacity:1}
 /* ========== 8. RESPONSIVE ========== */
-@media(max-width:900px){.sidebar{width:200px}.content{padding:25px}}
-@media(max-width:700px){.sidebar{display:none}.header{padding:0 15px}.content{padding:20px 15px}.page-heading h1{font-size:26px}.form-card{padding:20px}.form-actions{flex-direction:column}.form-actions .btn-main,.form-actions .btn-light-m{justify-content:center}}
+@media(max-width:900px){.content{padding:25px}}
+@media(max-width:700px){.header{padding:0 15px}.content{padding:20px 15px}.page-heading h1{font-size:26px}.form-card{padding:20px}.form-actions{flex-direction:column}.form-actions .btn-main,.form-actions .btn-light-m{justify-content:center}}

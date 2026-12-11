@@ -16,7 +16,10 @@ formulaire.addEventListener("submit", async (e) => {
         });
         const data = await reponse.json();
         if (reponse.ok) {
-            window.location.href = "../index.php";
+            // ?suite=page.html : retour là où la personne voulait aller (seulement une page du dossier public)
+            const suite = new URLSearchParams(window.location.search).get("suite");
+            const ok = suite && /^[a-zA-Z0-9_-]+\.html$/.test(suite);
+            window.location.href = ok ? suite : "../index.php";
         } else {
             afficher(data.erreur);
         }

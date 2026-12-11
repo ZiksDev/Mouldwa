@@ -3,6 +3,7 @@
 return [
     'host'     => 'localhost',
     'user'     => 'root',
-    'password' => '',         
+    'password' => '',
     'database' => 'mouldwa',
-    'debug'    => true,       
+    'debug'    => true,
+];

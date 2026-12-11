@@ -4,7 +4,7 @@
 //     pharmacien partenaire (lié à une pharmacie) ou admin -> "Espace pharmacien" / "Espace admin"
 
 const PAGE_PROFIL  = "public/profil.html";               // à remplacer par la vraie page de profil
-const PAGE_DEVENIR = "public/devenir-pharmacien.html";   // à remplacer par la page du formulaire
+const PAGE_DEVENIR = "public/devenir-partenaire.html";   // formulaire de demande de partenariat
 const PAGE_ESPACE  = "public/dashboard.html";            // espace du pharmacien (tableau de bord)
 const PAGE_ADMIN   = "public/dashboard.html";            // espace de l'admin (à adapter)
 
@@ -32,24 +32,26 @@ async function initialiserNav() {
         lienConnexion.closest(".connexion-wrapper").replaceChildren(icone);
     }
 
-    // 2. Lien "Devenir pharmacien" / "Espace pharmacien"
-    const lienDevenir = document.getElementById("lien-devenir");
-    if (lienDevenir) {
-        const texte = lienDevenir.querySelector(".div");
-
+    // 2. "Espace pharmacien" / "Espace admin" : mène au tableau de bord si connecté, sinon à la connexion
+    const lienEspace = document.getElementById("lien-espace");
+    if (lienEspace) {
+        const texte = lienEspace.querySelector(".div");
         if (utilisateur.connecte && utilisateur.role === "admin") {
             texte.textContent = "Espace admin";
-            lienDevenir.href = PAGE_ADMIN;
+            lienEspace.href = PAGE_ADMIN;
         } else if (utilisateur.connecte && utilisateur.id_pharmacie) {
-            texte.textContent = "Espace pharmacien";
-            lienDevenir.href = PAGE_ESPACE;
+            lienEspace.href = PAGE_ESPACE;
         } else if (utilisateur.connecte) {
-            lienDevenir.href = PAGE_DEVENIR;
+            lienEspace.href = PAGE_DEVENIR;     // compte sans pharmacie : doit d'abord devenir partenaire
         } else {
-            // pas connecté : connexion d'abord, puis retour sur la page du formulaire
-            const nomPage = PAGE_DEVENIR.split("/").pop();
-            lienDevenir.href = "public/login.html?suite=" + nomPage;
+            lienEspace.href = "public/login.html?suite=dashboard.html";
         }
+    }
+
+    // 3. "Devenir partenaire" : masqué si on est déjà partenaire ou admin
+    const lienDevenir = document.getElementById("lien-devenir");
+    if (lienDevenir && utilisateur.connecte && (utilisateur.role === "admin" || utilisateur.id_pharmacie)) {
+        lienDevenir.style.display = "none";
     }
 }
 

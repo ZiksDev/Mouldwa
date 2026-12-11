@@ -1,0 +1,74 @@
+/* ========== 1. CHARTE ========== */
+:root{--color1:#283F45;--color2:#05996C;--color3:#7DCB68;--color4:#C5861D;--color5:#FAD89E;--color6:#F5F9F6;
+--white:#fff;--border:#E3EBE7;--text:#283F45;--muted:#849397;--danger:#A93D3D;--shadow:0 4px 15px rgba(40,63,69,.06);}
+*{font-family:'Segoe UI',Arial,sans-serif}
+body{background:var(--color6);color:var(--text)}
+/* ========== 2. LAYOUT + SIDEBAR ========== */
+.app{display:flex;min-height:100vh}
+.sidebar{width:250px;background:linear-gradient(180deg,#283F45,#1f3237);color:#fff;padding:30px 20px;flex-shrink:0;position:sticky;top:0;height:100vh}
+.logo{font-size:28px;font-weight:800;letter-spacing:1px;margin-bottom:45px;color:var(--color3)}
+.menu-title{font-size:12px;color:#B7C7C7;margin:25px 10px 12px;text-transform:uppercase;letter-spacing:1px}
+.menu a{display:flex;align-items:center;gap:12px;text-decoration:none;color:#fff;padding:13px 15px;border-radius:10px;margin-bottom:6px;transition:.25s}
+.menu a:hover{background:#40575B;transform:translateX(4px)}
+.menu a.active{background:var(--color2);font-weight:600;box-shadow:0 6px 14px rgba(5,153,108,.35)}
+.main{flex:1;min-width:0}
+.header{background:#fff;height:80px;padding:0 40px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border)}
+.breadcrumb-txt{color:var(--muted)}.breadcrumb-txt b{color:var(--color1)}
+.user{display:flex;align-items:center;gap:12px}
+.avatar{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--color2),var(--color3));color:#fff;display:grid;place-items:center;font-weight:700}
+.content{max-width:1250px;margin:auto;padding:40px}
+.page-heading{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:30px;flex-wrap:wrap}
+.page-heading h1{font-size:34px;font-weight:800;color:var(--color1);margin-bottom:8px}
+.page-heading p{font-size:17px;color:var(--muted);margin:0}
+/* ========== 3. BOUTONS ========== */
+.btn-main,.btn-light-m{border:none;border-radius:10px;padding:13px 22px;font-weight:600;font-size:16px;text-decoration:none;display:inline-flex;align-items:center;gap:8px;cursor:pointer;transition:.25s}
+.btn-main{background:var(--color2);color:#fff;box-shadow:0 6px 14px rgba(5,153,108,.25)}
+.btn-main:hover{background:var(--color1);color:#fff;transform:translateY(-2px)}
+.btn-light-m{background:#fff;color:var(--color1);border:1px solid var(--border)}
+.btn-light-m:hover{background:var(--color5);color:var(--color1)}
+/* ========== 4. STATS ========== */
+.stat{background:#fff;border:1px solid var(--border);border-radius:14px;padding:20px 24px;box-shadow:var(--shadow);display:flex;align-items:center;gap:16px;height:100%}
+.stat-ic{width:50px;height:50px;border-radius:12px;display:grid;place-items:center;font-size:22px}
+.stat h3{margin:0;font-size:28px;font-weight:800}.stat small{color:var(--muted)}
+/* ========== 5. CARD + FILTRES + TABLE ========== */
+.card-m{background:#fff;border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
+.filters{padding:22px 25px;display:flex;gap:14px;flex-wrap:wrap;border-bottom:1px solid var(--border);background:#fcfdfc}
+.search-box{position:relative;flex:1;min-width:220px}
+.search-box i{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.search-box input{padding-left:42px}
+.form-control,.form-select{border:1px solid #DCE6E1;border-radius:10px;padding:12px 14px;color:var(--color1)}
+.form-control:focus,.form-select:focus{border-color:var(--color2);box-shadow:0 0 0 4px rgba(5,153,108,.12)}
+.filters .form-select{width:auto;min-width:170px}
+.table-m{margin:0}
+.table-m th{background:var(--color6);color:var(--muted);font-size:13px;text-transform:uppercase;letter-spacing:.5px;padding:15px 20px;border-bottom:1px solid var(--border);white-space:nowrap}
+.table-m td{padding:16px 20px;vertical-align:middle;border-bottom:1px solid var(--border)}
+.table-m tbody tr{transition:.2s}.table-m tbody tr:hover{background:#F0F8F3}
+.med{display:flex;align-items:center;gap:14px}
+.med-img{width:48px;height:48px;border-radius:12px;object-fit:cover;background:var(--color6);border:1px solid var(--border);display:grid;place-items:center;color:var(--color2);font-size:20px;overflow:hidden}
+.med-img img{width:100%;height:100%;object-fit:cover}
+.med b{display:block}.med small{color:var(--muted)}
+.badge-m{padding:6px 12px;border-radius:30px;font-size:13px;font-weight:600}
+.b-cat{background:#E3F5EE;color:var(--color2)}
+.b-oui{background:#FDF1DA;color:var(--color4)}
+.b-non{background:#E8F7E3;color:#4a9b35}
+.act{width:38px;height:38px;border-radius:10px;border:1px solid var(--border);background:#fff;display:inline-grid;place-items:center;cursor:pointer;transition:.2s;text-decoration:none;color:var(--color1)}
+.act.edit:hover{background:var(--color2);color:#fff;border-color:var(--color2)}
+.act.del:hover{background:var(--danger);color:#fff;border-color:var(--danger)}
+.empty{padding:60px 20px;text-align:center;color:var(--muted)}.empty i{font-size:48px;color:var(--color3)}
+.table-foot{padding:16px 25px;color:var(--muted);font-size:15px}
+/* ========== 6. FORMULAIRE ========== */
+.form-card{background:#fff;padding:35px;border-radius:14px;border:1px solid var(--border);box-shadow:var(--shadow)}
+.section-title{font-size:24px;font-weight:700;margin-bottom:28px;padding-bottom:18px;border-bottom:1px solid var(--border)}
+.form-label{font-weight:600;margin-bottom:8px}
+.form-label span{color:var(--danger)}
+.upload-area{background:var(--color6);border:2px dashed var(--color3);border-radius:12px;padding:30px;text-align:center;cursor:pointer;transition:.25s}
+.upload-area:hover,.upload-area.drag{background:#EDF7EE;border-color:var(--color2)}
+.upload-area i{font-size:38px;color:var(--color2)}
+.upload-area img{max-height:160px;border-radius:10px;margin-bottom:10px}
+.form-actions{display:flex;justify-content:flex-end;gap:15px;margin-top:35px;padding-top:25px;border-top:1px solid var(--border)}
+/* ========== 7. TOAST ========== */
+.toast-m{position:fixed;right:25px;bottom:25px;background:var(--color1);color:#fff;padding:15px 22px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.2);transform:translateY(120px);opacity:0;transition:.4s;z-index:2000;border-left:5px solid var(--color3)}
+.toast-m.show{transform:none;opacity:1}
+/* ========== 8. RESPONSIVE ========== */
+@media(max-width:900px){.sidebar{width:200px}.content{padding:25px}}
+@media(max-width:700px){.sidebar{display:none}.header{padding:0 15px}.content{padding:20px 15px}.page-heading h1{font-size:26px}.form-card{padding:20px}.form-actions{flex-direction:column}.form-actions .btn-main,.form-actions .btn-light-m{justify-content:center}}

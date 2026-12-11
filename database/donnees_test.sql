@@ -1,4 +1,4 @@
-USE mouldwa;
+USE mouldwavpro;
 SET NAMES utf8mb4;
 
 INSERT INTO pharmacie (id_pharmacie, nom, ville, adresse, telephone, horaires, garde, statut) VALUES
